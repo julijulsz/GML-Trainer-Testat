@@ -1,0 +1,3469 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GML Testat-Trainer · Grundlagen Machine Learning (Eric Heim)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #047857;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --code-bg: #0f172a;
+      --code-header: #1e293b;
+      --code-text: #f8fafc;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    code, pre, textarea.code-input {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow);
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .brand { display: flex; flex-direction: column; }
+    .brand-title { font-size: 1.2rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.8rem; color: var(--text-muted); }
+
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .nav-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .nav-btn.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+
+    .badge-pill {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .nav-btn:not(.active) .badge-pill { background: var(--border-soft); color: var(--text); }
+
+    main { padding: 22px 0 110px 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-val { font-size: 1.45rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+
+    .progress-bar-wrap { width: 100%; height: 10px; background: var(--border-soft); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-bar-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+    .progress-bar-fill.done { background: var(--success); }
+
+    .day-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .day-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .day-title { font-size: 1.12rem; font-weight: 800; margin: 0; }
+
+    .day-split-tag {
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .todo-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .todo-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+      width: 100%;
+    }
+
+    .todo-item:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-1px); }
+    .todo-item.completed { background: var(--success-soft); border-color: var(--success-border); }
+
+    .todo-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; min-width: 240px; }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: transparent;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .todo-item.completed .check-circle { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .todo-name { font-weight: 700; font-size: 0.98rem; color: var(--text); }
+    .todo-meta { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+    .todo-right { display: flex; align-items: center; gap: 10px; }
+
+    .mini-progress {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .todo-item.completed .mini-progress { color: var(--success); border-color: var(--success-border); }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); color: #ffffff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #ffffff; }
+    .btn-warning { background: var(--warning-soft); border-color: var(--warning-border); color: var(--warning); }
+    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+
+    .theory-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+
+    .theory-section {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .theory-section h4 { margin: 0 0 8px 0; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--primary); }
+    .theory-section p { margin: 0 0 8px 0; font-size: 0.94rem; }
+    .theory-section ul { margin: 0; padding-left: 20px; font-size: 0.93rem; }
+    .theory-section li { margin-bottom: 6px; }
+
+    .formula-box {
+      background: #ffffff;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      margin-top: 6px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .trap-box {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.92rem;
+    }
+
+    .trap-box strong { color: var(--warning); }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .q-type-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .q-variant-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+    }
+
+    .q-status-tag { font-size: 0.78rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+    .q-status-done { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+    .q-status-partial { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning-border); }
+    .q-status-gap { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+
+    .q-prompt { font-size: 1.02rem; font-weight: 700; margin: 0 0 14px 0; white-space: pre-line; }
+
+    .mc-options { display: flex; flex-direction: column; gap: 9px; }
+
+    .mc-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-alt);
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.94rem;
+      width: 100%;
+      transition: all 0.12s ease;
+    }
+
+    .mc-option:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .mc-option.selected-correct { background: var(--success-soft); border-color: var(--success); color: var(--success); font-weight: 700; }
+    .mc-option.selected-wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); font-weight: 700; }
+
+    .input-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .text-input {
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      min-width: 210px;
+      flex: 1;
+      max-width: 420px;
+    }
+
+    .text-input:focus { outline: 2px solid var(--primary-border); border-color: var(--primary); }
+
+    .jupyter-cell { border: 1px solid #334155; border-radius: 10px; overflow: hidden; background: var(--code-bg); margin-bottom: 12px; }
+
+    .jupyter-bar {
+      background: var(--code-header);
+      color: #cbd5e1;
+      padding: 7px 13px;
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+
+    textarea.code-input {
+      width: 100%;
+      min-height: 155px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: none;
+      padding: 13px 15px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      display: block;
+    }
+
+    .code-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+
+    .hint-box {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: #78350f;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+
+    .solution-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      margin-top: 10px;
+      overflow-x: auto;
+    }
+
+    .solution-box pre { margin: 6px 0 0 0; white-space: pre-wrap; }
+
+    .feedback-box { margin-top: 14px; padding: 13px 15px; border-radius: 9px; font-size: 0.92rem; }
+    .feedback-box.ok { background: var(--success-soft); border: 1px solid var(--success-border); color: #064e3b; }
+    .feedback-box.partial { background: var(--warning-soft); border: 1px solid var(--warning-border); color: #78350f; }
+    .feedback-box.bad { background: var(--danger-soft); border: 1px solid var(--danger-border); color: #7f1d1d; }
+    .feedback-title { font-weight: 800; margin-bottom: 6px; display: block; }
+
+    .code-checks-list {
+      list-style: none;
+      padding: 0;
+      margin: 8px 0 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .code-check-item {
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .code-check-item.pass {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+    }
+
+    .code-check-item.fail {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+
+    .topic-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .topic-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .topic-pill:hover:not(.locked) { border-color: var(--primary); color: var(--primary); }
+    .topic-pill.active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .topic-pill.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .gap-item { border: 1px solid var(--danger-border); background: var(--surface); border-radius: 10px; padding: 15px; margin-bottom: 12px; }
+    .gap-note-input { width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.86rem; margin-top: 8px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 640px) {
+      .topbar-inner { flex-direction: column; align-items: flex-start; }
+      .card, .day-card, .q-card { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-title">GML Testat-Trainer</span>
+        <span class="brand-sub">Grundlagen Machine Learning (Eric Heim, HS Mannheim) · Testat 08.12. &amp; Klausur-Puffer 15.01.</span>
+      </div>
+      <nav class="nav-tabs" aria-label="Hauptnavigation">
+        <button class="nav-btn active" data-action="nav" data-view="plan">Lernplan (Startseite)</button>
+        <button class="nav-btn" data-action="nav" data-view="smart">Smarte Wiederholung <span class="badge-pill" id="badge-smart">0</span></button>
+        <button class="nav-btn" data-action="nav" data-view="all">Alle Aufgaben <span class="badge-pill" id="badge-all">0</span></button>
+        <button class="nav-btn" data-action="nav" data-view="gaps">Lückenliste <span class="badge-pill" id="badge-gaps">0</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="app-root"></main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    "use strict";
+
+    const APP_DATA = {
+  "days": [
+    {
+      "id": "day-mi",
+      "title": "Mittwoch, 02.12. · Fundament, Pre-Processing & Generalisierung (5 Std.)",
+      "splitInfo": "~3h Lernen & Aufgaben + ~2h Smarte Wiederholung",
+      "blockIds": [
+        "b1-1",
+        "b1-2",
+        "b1-3"
+      ]
+    },
+    {
+      "id": "day-do",
+      "title": "Donnerstag, 03.12. · Regression, Gradienten & Klassifikation (5 Std.)",
+      "splitInfo": "~3h Lernen & Aufgaben + ~2h Smarte Wiederholung",
+      "blockIds": [
+        "b2-1",
+        "b2-2",
+        "b2-3"
+      ]
+    },
+    {
+      "id": "day-fr",
+      "title": "Freitag, 04.12. · Imputation, Encoding & Ensembles (2 Std.)",
+      "splitInfo": "~1.25h Lernen & Aufgaben + ~0.75h Wiederholung",
+      "blockIds": [
+        "b3-1"
+      ]
+    },
+    {
+      "id": "day-sa",
+      "title": "Samstag, 05.12. · Metriken, Anomalien & KNN (8 Std.)",
+      "splitInfo": "~5h Lernen & Aufgaben + ~3h Wiederholung & Lücken",
+      "blockIds": [
+        "b4-1",
+        "b4-2",
+        "b4-3"
+      ]
+    },
+    {
+      "id": "day-so",
+      "title": "Sonntag, 06.12. · Naive Bayes, Bäume, Clustering/PCA & Deep Learning/RL (8 Std.)",
+      "splitInfo": "~5h Lernen & Aufgaben + ~3h Wiederholung & Lücken",
+      "blockIds": [
+        "b5-1",
+        "b5-2",
+        "b5-3"
+      ]
+    },
+    {
+      "id": "day-mo",
+      "title": "Montag, 07.12. · Intensiv-Wiederholung & Generalprobe (8 Std.)",
+      "splitInfo": "Fokus: Lückenliste schließen, Code-Drill & Smarte Abfrage",
+      "isReviewDay": true,
+      "blockIds": []
+    }
+  ],
+  "blocks": [
+    {
+      "id": "b1-1",
+      "dayLabel": "Mittwoch, 02.12.",
+      "title": "1.1 ML-Workflow, Train/Val/Test-Split & Data/Target Leakage",
+      "notebooks": "00-Uebung (Penguins.ipynb), 05-Uebung (housing_prices.ipynb), VL Workflow & Validierung",
+      "overview": "Im klassischen Programmieren schreiben wir feste Regeln (If-Else). Im Machine Learning (Software 2.0) geben wir Daten und erwartete Antworten vor, und der Algorithmus lernt die Regeln selbst. Damit das Modell nicht nur auswendig lernt, sondern auf ungesehenen Daten generalisiert, teilen wir unsere Daten strikt in Training, Validierung und Test – und verhindern jede Form von Informationsleck (Leakage).",
+      "steps": [
+        "1. Daten vorbereiten: Explorative Datenanalyse (EDA mit Pandas/Matplotlib/Seaborn), fehlende Werte behandeln, kategorische Merkmale kodieren, skalieren und sauber splitten.",
+        "2. Algorithmus auswählen: Überwachtes Lernen (Regression = kontinuierliche Zahl; Klassifikation = diskrete Klasse) vs. Unüberwachtes Lernen (keine Zielvariable y) vs. Reinforcement Learning.",
+        "3. Training & Validierung: Modellparameter θ auf X_train fitten; Hyperparameter (z. B. Polynomgrad, λ, K, Schwellwert ε) ausschließlich auf X_val oder per k-Fold Cross-Validation auswählen.",
+        "4. Finale Evaluation: Den Testdatensatz X_test erst ganz am Ende ein einziges Mal nutzen, um die echte Generalisierungsleistung zu messen.",
+        "5. Data Leakage vs. Target Leakage unterscheiden: Train-Test-Kontamination entsteht, wenn Scaler/Imputer/PCA auf dem Gesamtdatensatz gefittet werden. Target Leakage liegt vor, wenn ein Feature Informationen enthält, die zum Vorhersagezeitpunkt noch gar nicht bekannt sein können (z. B. 'Kündigungsdatum' bei Kündigungsvorhersage)."
+      ],
+      "formulas": "Split-Logik: X_train (θ lernen) -> X_val (Hyperparameter/Modell wählen) -> X_test (einmalige Endbewertung)\nPre-Processing: transformer.fit_transform(X_train)  |  transformer.transform(X_val)  |  transformer.transform(X_test)",
+      "traps": "1) Todsünde Train-Test-Kontamination: Mittelwert, Median, Standardabweichung oder PCA-Komponenten dürfen NIEMALS vor dem Split auf dem Gesamtdatensatz berechnet werden!\n2) Sortierte Rohdaten vor dem Split immer mischen (shuffle=True), sonst fehlen im Training ganze Wertebereiche.\n3) Target Leakage führt im Training/Test zu scheinbar traumhaften Ergebnissen (99 %+), versagt aber in der Praxis komplett.",
+      "questions": [
+        {
+          "id": "q-11-1",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Du trainierst vier verschiedene Modelle (Lineare Regression, Polynomial Grad 2, Polynomial Grad 5, Random Forest) und möchtest das beste Modell auswählen. Auf welchem Datensatz darfst du diese Entscheidung treffen?",
+              "options": [
+                "Auf den Testdaten, weil diese komplett ungesehen sind.",
+                "Auf den Validierungsdaten (oder mittels k-Fold Cross-Validation auf den Trainingsdaten).",
+                "Auf den Trainingsdaten anhand des kleinsten Trainingsfehlers."
+              ],
+              "answer": 1
+            },
+            {
+              "prompt": "Warum darf der Testdatensatz NICHT dazu verwendet werden, den besten Schwellwert ε oder den optimalen Polynomgrad auszuwählen?",
+              "options": [
+                "Weil Testdaten keine Zielwerte y besitzen.",
+                "Weil die Auswahlentscheidung sonst bereits Information aus den Testdaten nutzt und die spätere Test-Metrik die Generalisierung optimistisch verzerrt.",
+                "Weil scikit-learn auf Testdaten keine Vorhersagen erlaubt."
+              ],
+              "answer": 1
+            },
+            {
+              "prompt": "Ein Kommilitone probiert 20 verschiedene Hyperparameter-Kombinationen auf dem Testset aus und meldet stolz 96 % Test-Accuracy. Welcher methodische Fehler liegt vor?",
+              "options": [
+                "Overfitting auf die Testdaten durch Modellauswahl auf dem Testset (dafür braucht man ein separates Validierungsset).",
+                "Underfitting durch zu viele Trainingsdaten.",
+                "Zu kleine Lernrate im Gradientenabstieg."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Die Testdaten dürfen nur ein einziges Mal ganz am Ende verwendet werden, um die finale Generalisierungsleistung unverzerrt zu messen. Modell- und Hyperparameterauswahl gehört immer auf die Validierungsdaten."
+        },
+        {
+          "id": "q-11-2",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Dein Datensatz ist aufsteigend nach dem Immobilienpreis sortiert. Du nimmst ohne Mischen die ersten 80 % als Trainingsdaten und die letzten 20 % als Testdaten. Was passiert?",
+              "options": [
+                "Das Modell generalisiert besonders gut auf teure Häuser.",
+                "Im Training fehlen alle hochpreisigen Häuser; das Modell kann den Testbereich nicht zuverlässig abbilden.",
+                "train_test_split sortiert automatisch nach Zielvariable."
+              ],
+              "answer": 1
+            },
+            {
+              "prompt": "Warum erkennt ein Klassifikator Muster schlecht, wenn ein nach Klassen sortierter Datensatz ohne Randomisierung (shuffle=False) in Train und Test geteilt wird?",
+              "options": [
+                "Weil im Training möglicherweise nur Klasse 0 vorkommt und im Test fast nur Klasse 1 – die Verteilungen von Train und Test passen nicht zusammen.",
+                "Weil Python ohne Shuffle keine NumPy-Arrays lesen kann.",
+                "Weil die Lernrate automatisch auf 0 gesetzt wird."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Wenn Daten vor dem Split sortiert sind, unterscheiden sich die Verteilungen von Training und Test massiv. Deshalb muss vor dem Split immer zufällig gemischt werden (z. B. train_test_split(..., shuffle=True))."
+        },
+        {
+          "id": "q-11-3",
+          "type": "cloze",
+          "variants": [
+            {
+              "prompt": "Vervollständige den Merksatz gegen Data Leakage:\nAuf den Trainingsdaten rufen wir beim Scaler oder Imputer die Methode _____ auf, auf den Testdaten hingegen ausschließlich _____.",
+              "blanks": [
+                [
+                  "fit_transform",
+                  "fit_transform()",
+                  ".fit_transform()"
+                ],
+                [
+                  "transform",
+                  "transform()",
+                  ".transform()"
+                ]
+              ]
+            },
+            {
+              "prompt": "Um Train-Test-Kontamination zu vermeiden, werden Kennwerte wie Mittelwert und Standardabweichung nur über _____ auf X_train berechnet und anschließend per _____ auf X_val und X_test übertragen.",
+              "blanks": [
+                [
+                  "fit",
+                  "fit_transform",
+                  "fit()",
+                  "fit_transform()"
+                ],
+                [
+                  "transform",
+                  "transform()"
+                ]
+              ]
+            }
+          ],
+          "explanation": "Mit fit_transform() lernt der Transformer Mittelwert/Median/Std aus X_train und wendet sie an. Auf X_test darf nur noch transform() mit den Parametern aus X_train angewendet werden."
+        },
+        {
+          "id": "q-11-4",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Du baust ein Modell, das vorhersagen soll, ob ein Bankkunde einen Kredit ausfallen lässt. Im Datensatz befindet sich die Spalte 'Mahngebuehr_gezahlt_am'. Warum ist diese Spalte problematisch?",
+              "options": [
+                "Target Leakage: Die Information entsteht zeitlich erst nach dem Kreditausfall und steht bei einer echten Vorhersage vorab nicht zur Verfügung.",
+                "Die Spalte hat zu wenige Ausreißer.",
+                "Das ist ein klassischer Fall von Underfitting."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Worin besteht der Unterschied zwischen Train-Test-Kontamination und Target Leakage?",
+              "options": [
+                "Train-Test-Kontamination entsteht durch Vorverarbeitung (z. B. Skalieren) über Train+Test gemeinsam; Target Leakage bedeutet, dass ein Feature bereits Informationen über das Ziel y verrät, die zum Vorhersagezeitpunkt unbekannt wären.",
+                "Beide Begriffe bezeichnen exakt denselben Fehler beim K-Means-Clustering.",
+                "Target Leakage tritt nur bei unüberwachtem Lernen auf."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Target Leakage schmuggelt Zukunfts- oder Zielinformationen in die Eingabefeatures X; Train-Test-Kontamination lässt Testdaten-Statistiken in das Training einsickern."
+        },
+        {
+          "id": "q-11-5",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Welche Aufgabe gehört zum überwachten Lernen (Supervised Learning)?",
+              "options": [
+                "Kunden ohne bekannte Zielgruppe in 5 Segmente einteilen.",
+                "Komprimierung eines Farbbildes auf 16 Hauptfarben.",
+                "Vorhersage des Verkaufspreises (in Euro) eines Hauses anhand von Wohnfläche und Baujahr."
+              ],
+              "answer": 2
+            },
+            {
+              "prompt": "Ordne richtig zu: Ein Datensatz enthält 10.000 E-Mails mit den Labels 'Spam' (1) und 'Kein Spam' (0). Welches Lernparadigma liegt vor?",
+              "options": [
+                "Überwachtes Lernen (Klassifikation), da zu jedem Eingabevektor ein bekanntes Ziel-Label y vorliegt.",
+                "Unüberwachtes Lernen (Clustering).",
+                "Reinforcement Learning mit Bellman-Gleichung."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Beim überwachten Lernen sind Eingaben X und bekannte Zielwerte y (Labels/Preise) gegeben. Kundensegmentierung und Farbkompression ohne Zielwert sind unüberwachtes Lernen."
+        },
+        {
+          "id": "q-11-6",
+          "type": "code",
+          "prompt": "Python-Aufgabe (Penguins.ipynb / Split):\nBereinige den DataFrame df von fehlenden Werten (dropna) und teile X und y im Verhältnis 80 % Training / 20 % Test auf (random_state=42).",
+          "hint": "Zwei Schritte: Erst fehlende Werte behandeln, dann die Daten aufteilen. Überlege, welcher Parameter von train_test_split den Testanteil steuert.",
+          "starterCode": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\n\n# df enthält Features 'bill_length', 'body_mass' und Ziel 'species'\ndf_clean = ...\nX = df_clean[['bill_length', 'body_mass']]\ny = df_clean['species']\n\nX_train, X_test, y_train, y_test = ...\n",
+          "solution": "df_clean = df.dropna()\nX = df_clean[['bill_length', 'body_mass']]\ny = df_clean['species']\n\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)",
+          "checks": [
+            {
+              "label": "Fehlende Werte mit .dropna() entfernen",
+              "pattern": "\\.dropna\\s*\\("
+            },
+            {
+              "label": "train_test_split aufrufen",
+              "pattern": "train_test_split\\s*\\("
+            },
+            {
+              "label": "Testanteil 20 % (test_size=0.2 oder train_size=0.8)",
+              "pattern": "(test_size\\s*=\\s*0\\.2|train_size\\s*=\\s*0\\.8)"
+            },
+            {
+              "label": "Reproduzierbarkeit mit random_state=42",
+              "pattern": "random_state\\s*=\\s*42"
+            }
+          ],
+          "explanation": "df.dropna() entfernt Zeilen mit NaN-Werten (wie in Penguins.ipynb), und train_test_split(..., test_size=0.2, random_state=42) teilt sauber in 80/20 auf."
+        }
+      ]
+    },
+    {
+      "id": "b1-2",
+      "dayLabel": "Mittwoch, 02.12.",
+      "title": "1.2 Skalierung, Normalisierung & Feature-Transformationen",
+      "notebooks": "02-Uebung (logistic_regression.ipynb), 05-Uebung (housing_prices.ipynb), VL Pre-Processing",
+      "overview": "Viele ML-Algorithmen (Gradient Descent, KNN, K-Means, PCA, Neuronale Netze) reagieren empfindlich auf unterschiedliche Größenordnungen der Merkmale (z. B. Alter 18–80 vs. Jahreseinkommen 20.000–250.000). Durch Standardisierung, Min-Max-Normalisierung oder Log-/Power-Transformationen bringen wir Merkmale auf vergleichbare Skalen und bändigen schiefe Verteilungen.",
+      "steps": [
+        "Standardisierung (StandardScaler / Z-Score): Zieht den Mittelwert μ ab und teilt durch die Standardabweichung σ -> Mittelwert = 0, Standardabweichung = 1. Weniger empfindlich gegen einzelne Ausreißer als Min-Max.",
+        "Min-Max-Normalisierung (MinMaxScaler): Skaliert alle Werte linear in das feste Intervall [0, 1] mittels (x - min) / (max - min). Sehr empfindlich gegenüber extremen Ausreißern!",
+        "Log- / Power-Transformation (np.log1p, PowerTransformer): Stark rechtsschiefe Verteilungen (z. B. Einkommen, Immobilienpreise, Transaktionsbeträge) werden glockenförmiger (näher an einer Normalverteilung).",
+        "Wann braucht man KEINE Skalierung? Baum-basierte Verfahren (Entscheidungsbäume, Random Forest, Gradient Boosted Trees) teilen anhand von Schwellwerten x_j ≤ t und sind invariant gegenüber monotonen Skalierungen!"
+      ],
+      "formulas": "Standardisierung (Z-Score): x_std = (x - μ) / σ\nMin-Max-Normalisierung: x_norm = (x - x_min) / (x_max - x_min)",
+      "traps": "1) Bei Min-Max-Normalisierung drückt ein einziger extremer Ausreißer (z. B. 10.000.000 €) fast alle normalen Werte auf 0.00 bis 0.01 zusammen.\n2) Entscheidungsbäume und Random Forests brauchen keine Skalierung – KNN, K-Means, PCA und SGD dagegen zwingend!",
+      "questions": [
+        {
+          "id": "q-12a-1",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Ein Feature hat in den Trainingsdaten den Mittelwert μ = 50 und die Standardabweichung σ = 10. Welchen standardisierten Wert (Z-Score) erhält ein Datenpunkt mit x = 65?",
+              "answer": 1.5,
+              "tolerance": 0.001,
+              "unit": ""
+            },
+            {
+              "prompt": "Berechne den Z-Score (Standardisierung) für x = 14, wenn μ = 20 und σ = 4 gegeben sind.",
+              "answer": -1.5,
+              "tolerance": 0.001,
+              "unit": ""
+            }
+          ],
+          "explanation": "Z-Score = (x - μ) / σ. Bei x=65: (65 - 50)/10 = 1.5; bei x=14: (14 - 20)/4 = -1.5."
+        },
+        {
+          "id": "q-12a-2",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "In den Trainingsdaten liegt ein Feature zwischen x_min = 20 und x_max = 100. Berechne den Min-Max-normalisierten Wert für x = 40.",
+              "answer": 0.25,
+              "tolerance": 0.001,
+              "unit": ""
+            },
+            {
+              "prompt": "Min-Max-Normalisierung auf [0, 1]: Gegeben x_min = 10, x_max = 50 und ein neuer Wert x = 40. Wie lautet der skalierte Wert?",
+              "answer": 0.75,
+              "tolerance": 0.001,
+              "unit": ""
+            }
+          ],
+          "explanation": "Min-Max = (x - x_min) / (x_max - x_min). Für (40-20)/(100-20) = 20/80 = 0.25; für (40-10)/(50-10) = 30/40 = 0.75."
+        },
+        {
+          "id": "q-12a-3",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Welcher Algorithmus reagiert NICHT empfindlich auf unskalierte Features (z. B. Feature A in [0, 1] und Feature B in [0, 100.000])?",
+              "options": [
+                "K-Nearest Neighbors (KNN) mit euklidischer Distanz",
+                "Entscheidungsbaum (Decision Tree) / Random Forest",
+                "Logistische Regression mit Stochastic Gradient Descent (SGD)"
+              ],
+              "answer": 1
+            },
+            {
+              "prompt": "Warum benötigen Entscheidungsbäume und Random Forests vor dem Training keine Feature-Skalierung?",
+              "options": [
+                "Weil sie jedes Feature einzeln an Schwellwerten (z. B. Wohnfläche ≤ 85) aufspalten und keine Abstände oder Gradienten über verschiedene Skalen hinweg verrechnen.",
+                "Weil scikit-learn vor jedem Baum automatisch StandardScaler ausführt.",
+                "Weil Bäume nur binäre 0/1-Features akzeptieren."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Entscheidungsbäume prüfen Schwellwerte pro Feature unabhängig voneinander – eine Skalierung ändert die Reihenfolge der Werte nicht und hat daher keinen Einfluss auf den Baum."
+        },
+        {
+          "id": "q-12a-4",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Dein Einkommens-Feature ist extrem rechtsschief verteilt (viele Werte zwischen 2.000 € und 4.000 €, einzelne Spitzen bis 500.000 €). Welche Transformation hilft, diese Schiefe zu reduzieren?",
+              "options": [
+                "Eine Logarithmus- bzw. Power-Transformation (z. B. np.log1p oder PowerTransformer).",
+                "One-Hot-Encoding der Eurobeträge.",
+                "Add-1-Smoothing."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Wann zieht man StandardScaler dem MinMaxScaler in der Praxis oft vor?",
+              "options": [
+                "Wenn der Datensatz Ausreißer enthält, da MinMaxScaler durch einen einzigen Extremwert alle übrigen Datenpunkte in ein winziges Intervall quetscht.",
+                "Wenn man garantiert Werte zwischen 0 und 1 braucht.",
+                "Wenn alle Spalten Text enthalten."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Log-/Power-Transformationen stauchen große Ausreißer bei rechtsschiefen Verteilungen; StandardScaler ist zudem deutlich robuster gegen Ausreißer als MinMaxScaler."
+        }
+      ]
+    },
+    {
+      "id": "b1-3",
+      "dayLabel": "Mittwoch, 02.12.",
+      "title": "1.3 Overfitting vs. Underfitting, Regularisierung (λ) & Validierung",
+      "notebooks": "01-Uebung (linear_regression.ipynb), 02-Uebung (logistic_regression.ipynb), VL Generalisierung",
+      "overview": "Ein Modell soll die zugrunde liegende Struktur der Daten erfassen, nicht das zufällige Rauschen. Zu einfache Modelle machen systematische Fehler (Underfitting / hoher Bias), während überkomplexe Modelle die Trainingsdaten auswendig lernen (Overfitting / hohe Varianz). Mit Lernkurven, Regularisierung (λ) und Kreuzvalidierung steuern wir diese Balance gezielt.",
+      "steps": [
+        "Underfitting (High Bias): Sowohl Trainingsfehler als auch Validierungsfehler sind hoch (z. B. Gerade auf gekrümmten Daten). Lösung: Komplexeres Modell (z. B. höherer Polynomgrad), bessere Features, Regularisierung λ verringern.",
+        "Overfitting (High Variance): Trainingsfehler ist extrem niedrig, Validierungsfehler ist deutlich höher (große Lücke zwischen Train- und Val-Kurve). Lösung: Mehr Trainingsdaten, Modell vereinfachen / Features reduzieren, Regularisierung λ erhöhen, Early Stopping.",
+        "L2-Regularisierung (Ridge): Addiert λ * Σ_{j=1..n} θ_j² zur Kostenfunktion – schrumpft alle Gewichte gleichmäßig.",
+        "L1-Regularisierung (Lasso): Addiert λ * Σ_{j=1..n} |θ_j| – setzt unwichtige Gewichte exakt auf 0 (automatische Feature-Selektion).",
+        "Validierungsstrategien: Hold-Out (ein fester Split), k-Fold Cross-Validation (Daten in k gleich große Teile teilen, k-mal trainieren und Validierungsfehler mitteln), Leave-One-Out (k = m, sehr rechenintensiv, aber sinnvoll bei extrem kleinen Datensätzen)."
+      ],
+      "formulas": "L2-Regularisierung (Ridge): J(θ) = MSE(θ) + λ * Σ_{j=1..n} θ_j²\nL1-Regularisierung (Lasso): J(θ) = MSE(θ) + λ * Σ_{j=1..n} |θ_j|\n(Hinweis: Der Bias-Parameter θ_0 wird NICHT regularisiert!)",
+      "traps": "1) Was passiert bei extrem großem λ (z. B. λ = 10^10)? Alle Gewichte θ_1..θ_n werden auf ≈ 0 gedrückt -> es bleibt nur noch θ_0 übrig (waagerechte Linie = starkes Underfitting!).\n2) Warum wird θ_0 nicht regularisiert? Weil eine Verschiebung der Gesamtvorhersage nach oben/unten die Modellkomplexität (Krümmung) nicht erhöht.\n3) Mehr Trainingsdaten helfen stark gegen Overfitting, aber kaum gegen Underfitting (eine Gerade bleibt eine Gerade, auch bei 1 Million Punkten).",
+      "questions": [
+        {
+          "id": "q-12-1",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Dein Modell erreicht auf den Trainingsdaten einen R²-Wert von 0.99, aber auf den Validierungsdaten nur R² = 0.42. Welches Problem liegt vor?",
+              "options": [
+                "Underfitting (hoher Bias)",
+                "Overfitting (hohe Varianz)",
+                "Zu große Lernrate im letzten Schritt"
+              ],
+              "answer": 1
+            },
+            {
+              "prompt": "In einer Lernkurve (Fehler über Anzahl Trainingsbeispiele) sind sowohl der Trainingsfehler als auch der Validierungsfehler sehr hoch und liegen dicht beieinander. Was liegt vor und helfen hier mehr Trainingsdaten?",
+              "options": [
+                "Overfitting – mehr Trainingsdaten lösen das Problem sofort.",
+                "Underfitting (hoher Bias) – mehr Trainingsdaten helfen hier kaum; das Modell braucht mehr Komplexität oder bessere Features.",
+                "Perfekte Generalisierung."
+              ],
+              "answer": 1
+            }
+          ],
+          "explanation": "Große Lücke (niedriger Train-Fehler, hoher Val-Fehler) = Overfitting. Beide Fehler hoch = Underfitting (hier bringen mehr Daten kaum Besserung)."
+        },
+        {
+          "id": "q-12-2",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Was passiert bei einer regularisierten linearen Regression, wenn der Regularisierungsparameter λ extrem groß gewählt wird (z. B. λ → ∞)?",
+              "options": [
+                "Alle Gewichte θ_1, ..., θ_n werden nahe 0 gedrückt, sodass die Hypothese h_θ(x) ≈ θ_0 zu einer konstanten Horizontalen wird (Underfitting).",
+                "Das Modell lernt alle Trainingspunkte inklusive Rauschen exakt auswendig (Overfitting).",
+                "Der Bias-Term θ_0 wird zuerst auf 0 gesetzt, während θ_1 unverändert bleibt."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Welche Maßnahme hilft NICHT gegen Overfitting?",
+              "options": [
+                "Den Polynomgrad der Features weiter erhöhen (z. B. von Grad 3 auf Grad 15).",
+                "Mehr Trainingsbeispiele sammeln.",
+                "Den Regularisierungsparameter λ erhöhen oder Early Stopping einsetzen."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Ein sehr großes λ bestraft große Gewichte extrem stark -> θ_j ≈ 0 (für j ≥ 1) -> konstante Vorhersage θ_0 -> Underfitting."
+        },
+        {
+          "id": "q-12-3",
+          "type": "cloze",
+          "variants": [
+            {
+              "prompt": "Vergleich von L1- und L2-Regularisierung:\n_____ setzt unwichtige Modellgewichte exakt auf 0 und führt damit eine automatische Feature-Selektion durch, während _____ alle Gewichte gleichmäßig verkleinert.",
+              "blanks": [
+                [
+                  "L1",
+                  "L1-Regularisierung",
+                  "Lasso"
+                ],
+                [
+                  "L2",
+                  "L2-Regularisierung",
+                  "Ridge"
+                ]
+              ]
+            },
+            {
+              "prompt": "Bei der Regularisierung werden alle Merkmalsgewichte θ_1 bis θ_n bestraft, aber der Achsenabschnitt (Bias-Term) _____ wird ausgelassen.",
+              "blanks": [
+                [
+                  "theta_0",
+                  "θ_0",
+                  "theta0",
+                  "θ0"
+                ]
+              ]
+            }
+          ],
+          "explanation": "L1 (Betragssumme) erzeugt Nullgewichte; L2 (Quadratsumme) hält alle Parameter klein. θ_0 wird nicht regularisiert."
+        },
+        {
+          "id": "q-12-4",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Wie funktioniert Early Stopping während des iterativen Trainings (z. B. beim SGDClassifier in Übung 02)?",
+              "options": [
+                "Das Training bricht ab, sobald der Trainingsfehler exakt 0.000 erreicht hat.",
+                "Ein Teil der Trainingsdaten wird intern als Validierungsset abgezweigt; steigt oder stagniert der Validierungsfehler über mehrere Epochen, wird das Training gestoppt.",
+                "Es werden zufällig 50 % der Testdaten gelöscht."
+              ],
+              "answer": 1
+            },
+            {
+              "prompt": "Wann nutzt man Leave-One-Out Cross-Validation (LOOCV) statt eines einfachen 80/20 Hold-Out-Splits?",
+              "options": [
+                "Wenn der Datensatz extrem klein ist (z. B. nur 25 Beispiele), sodass man in jedem Durchlauf maximal viele Trainingsdaten (m - 1) nutzen möchte.",
+                "Wenn man 10 Millionen Datenpunkte hat und möglichst schnell fertig werden will.",
+                "Wenn man gar keine Zielvariable y hat."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Early Stopping überwacht die Leistung auf einem Validierungsanteil; LOOCV lohnt sich bei winzigen Datensätzen trotz hohem Rechenaufwand."
+        },
+        {
+          "id": "q-12-5",
+          "type": "code",
+          "prompt": "Python-Aufgabe (logistic_regression.ipynb, Aufgabe 2c):\nKonfiguriere einen SGDClassifier mit loss='log_loss', random_state=42, aktiviertem Early Stopping, validation_fraction=0.2 und n_iter_no_change=10.",
+          "hint": "Early Stopping wird komplett über Konstruktor-Parameter gesteuert: early_stopping, validation_fraction und n_iter_no_change.",
+          "starterCode": "from sklearn.linear_model import SGDClassifier\n\nclf = SGDClassifier(\n    loss='log_loss',\n    random_state=42,\n    # TODO: Early Stopping Parameter ergänzen\n)\n",
+          "solution": "from sklearn.linear_model import SGDClassifier\n\nclf = SGDClassifier(\n    loss='log_loss',\n    random_state=42,\n    early_stopping=True,\n    validation_fraction=0.2,\n    n_iter_no_change=10\n)",
+          "checks": [
+            {
+              "label": "Early Stopping aktivieren (early_stopping=True)",
+              "pattern": "early_stopping\\s*=\\s*True"
+            },
+            {
+              "label": "Validierungsanteil setzen (validation_fraction=0.2)",
+              "pattern": "validation_fraction\\s*=\\s*0\\.2"
+            },
+            {
+              "label": "Geduld setzen (n_iter_no_change=10)",
+              "pattern": "n_iter_no_change\\s*=\\s*10"
+            }
+          ],
+          "explanation": "Genau diese drei Parameter steuern Early Stopping im scikit-learn SGDClassifier (vgl. logistic_regression.ipynb)."
+        }
+      ]
+    },
+    {
+      "id": "b2-1",
+      "dayLabel": "Donnerstag, 03.12.",
+      "title": "2.1 Lineare & Polynomiale Regression, Gradientenabstieg & Normalengleichung",
+      "notebooks": "01-Uebung (linear_regression.ipynb), VL Regression & Gradientenverfahren",
+      "overview": "Die lineare Regression sagt einen kontinuierlichen Zielwert y mithilfe einer Hypothese h_θ(x) = θ_0 + θ_1*x_1 + ... + θ_n*x_n vorher. Durch Hinzufügen von Potenzen (x², x³) entsteht polynomiale Regression – sie bleibt mathematisch linear in den Parametern θ! Die optimalen Parameter findet man entweder iterativ per Gradientenabstieg oder analytisch über die Normalengleichung.",
+      "steps": [
+        "Hypothese aufstellen: h_θ(x) = θ^T x (mit Dummy-Feature x_0 = 1 für den Achsenabschnitt θ_0).",
+        "Kostenfunktion J(θ): Mittlerer quadratischer Fehler (MSE), oft mit Faktor 1/2 zur Vereinfachung der Ableitung.",
+        "Gradientenabstieg (Batch / Mini-Batch / Stochastic GD): Starte mit beliebigen θ und aktualisiere alle Parameter simultan in Richtung des negativen Gradienten.",
+        "Normalengleichung (analytische Lösung): θ = (X^T X)^(-1) X^T y – berechnet das globale Optimum in einem Schritt ohne Lernrate α und ohne Feature-Skalierung, wird aber bei sehr vielen Features (n > 10.000) durch die Matrixinvertierung O(n³) langsam.",
+        "Regressionsmetriken: MSE (empfindlich gegen Ausreißer wegen Quadrierung), RMSE = sqrt(MSE) (gleiche Einheit wie y), MAE (mittlerer Betragsfehler, robust gegen Ausreißer), R²-Score (1 = perfekt, 0 = so gut wie Mittelwert-Vorhersage)."
+      ],
+      "formulas": "Update-Regel: θ_j := θ_j - α * (∂/∂θ_j) J(θ)   [simultan für alle j = 0..n!]\nNormalengleichung: θ = (X^T X)^(-1) X^T y\nMSE = (1/m) * Σ (y_true^(i) - y_pred^(i))²   |   MAE = (1/m) * Σ |y_true^(i) - y_pred^(i)|\nR² = 1 - (SS_res / SS_tot)   mit SS_res = Σ (y_true - y_pred)² und SS_tot = Σ (y_true - mean(y_true))²",
+      "traps": "1) Lernrate α zu klein -> extrem langsame Konvergenz. α zu groß -> Überschießen über das Minimum, J(θ) oszilliert oder divergiert!\n2) Nicht-simultanes Update: Wenn θ_0 überschrieben wird, bevor der Gradient für θ_1 berechnet wurde, stimmt die Ableitung nicht mehr.\n3) Wann ist (X^T X) in der Normalengleichung nicht invertierbar? Bei exakt linear abhängigen/redundanten Features (Kollinearität, z. B. Größe in m und Größe in cm) oder wenn mehr Features als Trainingsbeispiele vorliegen (n > m).",
+      "questions": [
+        {
+          "id": "q-21-1",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Du plottest die Kostenfunktion J(θ) über die Epochen und siehst, dass J(θ) von Iteration zu Iteration stark schwankt und immer größer wird (divergiert). Was ist die wahrscheinlichste Ursache?",
+              "options": [
+                "Die Lernrate α ist zu groß gewählt.",
+                "Die Lernrate α ist zu klein gewählt.",
+                "Der Datensatz hat zu viele Trainingsbeispiele."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Bei der Überwachung des Gradientenabstiegs sinkt J(θ) zwar monoton, aber nach 10.000 Iterationen hat sich θ kaum vom Startwert wegbewegt. Was solltest du anpassen?",
+              "options": [
+                "Die Lernrate α erhöhen (z. B. um Faktor 3 bis 10), da sie zu klein gewählt ist.",
+                "Die Lernrate α noch weiter verkleinern.",
+                "Alle Trainingsdaten löschen."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Ist α zu groß, springt der Gradientenabstieg über das Tal hinweg und divergiert. Ist α zu klein, kriecht das Verfahren extrem langsam voran."
+        },
+        {
+          "id": "q-21-2",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Gegeben sei der aktuelle Parameter θ_1 = 4.0, die Lernrate α = 0.25 und die aktuelle Steigung (Ableitung) dJ/dθ_1 = +2.0. Welchen Wert hat θ_1 nach einem Schritt Gradientenabstieg?",
+              "answer": 3.5,
+              "tolerance": 0.001,
+              "unit": ""
+            },
+            {
+              "prompt": "Ein Schritt Gradientenabstieg: θ_1 = 2.0, Lernrate α = 0.1 und aktuelle Ableitung dJ/dθ_1 = -5.0. Wie lautet der aktualisierte Wert θ_1?",
+              "answer": 2.5,
+              "tolerance": 0.001,
+              "unit": ""
+            }
+          ],
+          "explanation": "θ_1_neu = θ_1 - α * (dJ/dθ_1). Bei θ_1=4.0, α=0.25, Grad=+2.0 -> 4.0 - 0.5 = 3.5. Bei θ_1=2.0, α=0.1, Grad=-5.0 -> 2.0 - (-0.5) = 2.5."
+        },
+        {
+          "id": "q-21-3",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Berechne den Mean Squared Error (MSE) für y_true = [2, 4, 6] und y_pred = [3, 4, 4]. (Gib das Ergebnis auf 2 Nachkommastellen genau an.)",
+              "answer": 1.67,
+              "tolerance": 0.02,
+              "unit": ""
+            },
+            {
+              "prompt": "Berechne den Mean Absolute Error (MAE) für y_true = [10, 20, 30] und y_pred = [12, 17, 34].",
+              "answer": 3,
+              "tolerance": 0.01,
+              "unit": ""
+            }
+          ],
+          "explanation": "MSE: ((2-3)² + (4-4)² + (6-4)²) / 3 = (1 + 0 + 4)/3 ≈ 1.67. MAE: (|10-12| + |20-17| + |30-34|) / 3 = (2 + 3 + 4)/3 = 3."
+        },
+        {
+          "id": "q-21-4",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Worin liegt ein zentraler Vorteil der Normalengleichung θ = (X^T X)^(-1) X^T y gegenüber dem Gradientenabstieg – und wann wird sie unpraktisch?",
+              "options": [
+                "Sie benötigt keine Lernrate α und keine Iterationen, wird aber bei sehr vielen Features (z. B. n = 50.000) durch die Matrixinvertierung O(n³) sehr langsam.",
+                "Sie funktioniert nur für Klassifikation mit Sigmoid.",
+                "Sie braucht zwingend Feature-Skalierung und 10.000 Epochen."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Haben quadratische Kostenfunktionen J(θ_0, θ_1) immer genau ein globales Minimum?",
+              "options": [
+                "Ja, jede quadratische Funktion hat immer genau ein globales Minimum.",
+                "Nein: Je nach Krümmung kann sie ein globales Minimum, unendlich viele Minima (Rinne) oder gar kein Minimum (nach unten geöffnet / Sattel) haben.",
+                "Nur wenn die Lernrate α = 1 ist."
+              ],
+              "answer": 1
+            }
+          ],
+          "explanation": "Die Normalengleichung löst lineare Regression analytisch ohne Lernrate, skaliert aber kubisch mit der Feature-Anzahl n."
+        },
+        {
+          "id": "q-21-5",
+          "type": "cloze",
+          "variants": [
+            {
+              "prompt": "Warum steht vor der MSE-Kostenfunktion in der Vorlesung oft der zusätzliche Faktor 1/2?\nDer Faktor 1/2 kürzt sich beim _____ der quadratischen Fehlerterme gegen den Exponenten _____ heraus und vereinfacht so die Gradientenformel.",
+              "blanks": [
+                [
+                  "Ableiten",
+                  "Differenzieren",
+                  "ableiten"
+                ],
+                [
+                  "2",
+                  "zwei"
+                ]
+              ]
+            },
+            {
+              "prompt": "Bei stark ausreißerbehafteten Zielwerten reagiert _____ empfindlicher auf einzelne große Fehler als _____, weil die Abweichungen dort quadriert werden.",
+              "blanks": [
+                [
+                  "MSE",
+                  "RMSE"
+                ],
+                [
+                  "MAE"
+                ]
+              ]
+            }
+          ],
+          "explanation": "Bei d/dθ (1/2 * (h_θ(x) - y)²) entsteht (h_θ(x) - y) * x. Und MSE quadriert Fehler, wodurch Ausreißer überproportional ins Gewicht fallen."
+        },
+        {
+          "id": "q-21-6",
+          "type": "code",
+          "prompt": "Python-Aufgabe (linear_regression.ipynb):\nImplementiere die Funktion r2_score(y_true, y_pred) mit NumPy (ohne sklearn.metrics).",
+          "hint": "Denk an die Definition von R²: Vergleiche den Fehler deines Modells (ss_res) mit dem Fehler einer Baseline, die immer den Mittelwert vorhersagt (ss_tot).",
+          "starterCode": "import numpy as np\n\ndef r2_score(y_true, y_pred):\n    # TODO: Bestimmtheitsmaß R^2 berechnen\n    ss_res = ...\n    ss_tot = ...\n    return ...\n",
+          "solution": "import numpy as np\n\ndef r2_score(y_true, y_pred):\n    ss_res = np.sum((y_true - y_pred) ** 2)\n    ss_tot = np.sum((y_true - np.mean(y_true)) ** 2)\n    return 1 - (ss_res / ss_tot)",
+          "checks": [
+            {
+              "label": "Residuenquadratsumme ss_res aus (y_true - y_pred) berechnen",
+              "pattern": "(np\\.sum|sum)\\s*\\(.*(y_true\\s*-\\s*y_pred|y_pred\\s*-\\s*y_true)"
+            },
+            {
+              "label": "Gesamtvarianz ss_tot mit dem Mittelwert np.mean(y_true) berechnen",
+              "pattern": "(np\\.mean\\s*\\(\\s*y_true\\s*\\)|y_true\\.mean\\s*\\(\\s*\\))"
+            },
+            {
+              "label": "Formel 1 - ss_res / ss_tot zurückgeben",
+              "pattern": "return\\s+1(\\.0)?\\s*-\\s*\\(?\\s*ss_res\\s*/\\s*ss_tot\\s*\\)?"
+            }
+          ],
+          "explanation": "R² vergleicht die verbleibende Fehlerquadratsumme ss_res mit der Gesamtvarianz ss_tot um den Mittelwert."
+        }
+      ]
+    },
+    {
+      "id": "b2-2",
+      "dayLabel": "Donnerstag, 03.12.",
+      "title": "2.2 Logistische Regression, Entscheidungsgrenzen & Multi-Class (One-vs.-All)",
+      "notebooks": "02-Uebung (logistic_regression.ipynb), VL Klassifikation",
+      "overview": "Für binäre Klassifikation (y ∈ {0, 1}) ist lineare Regression ungeeignet, weil Ausreißer die Gerade verschieben und Werte < 0 oder > 1 entstehen. Die logistische Regression schickt z = θ^T x durch die Sigmoid-Funktion und gibt direkt P(y = 1 | x; θ) aus. Mit nichtlinearen Features entstehen gekrümmte Entscheidungsgrenzen; mit One-vs.-All oder Softmax erweitern wir das Prinzip auf K > 2 Klassen.",
+      "steps": [
+        "Sigmoid-Funktion: σ(z) = 1 / (1 + e^(-z)). Für z = 0 gilt σ(0) = 0.5; für z > 0 ist σ(z) > 0.5 (Vorhersage Klasse 1); für z < 0 ist σ(z) < 0.5 (Vorhersage Klasse 0).",
+        "Entscheidungsgrenze: Dort, wo θ^T x = 0 gilt (bzw. ein gewählter Schwellwert t erreicht wird). Durch polynomiale Features (z. B. x_1² + x_2² - 1 = 0) entstehen kreisförmige oder beliebig gekrümmte Entscheidungsgrenzen!",
+        "Kostenfunktion: Binary Cross-Entropy (Log Loss) – konvex, bestraft sichere Fehlvorhersagen (z. B. y=1, aber h_θ(x) → 0) mit -log(h_θ(x)) → ∞.",
+        "Multi-Klassen-Erweiterung (K ≥ 3): One-vs.-All (One-vs.-Rest) trainiert für jede der K Klassen einen eigenen binären Klassifikator h_θ^(k)(x) und wählt die Klasse k mit dem höchsten Wert max_k h_θ^(k)(x)."
+      ],
+      "formulas": "Sigmoid: h_θ(x) = 1 / (1 + exp(-θ^T x))\nLog Loss: J(θ) = -(1/m) * Σ [ y^(i) log(h_θ(x^(i))) + (1 - y^(i)) log(1 - h_θ(x^(i))) ]\nOne-vs.-All Vorhersage: y_pred = argmax_k h_θ^(k)(x)",
+      "traps": "1) Warum nicht MSE bei logistischer Regression? Weil MSE verkettet mit der Sigmoid-Funktion nicht-konvex wird und viele lokale Minima erzeugt.\n2) Bei unskalierten Features (z. B. Zimmeranzahl 1–5 vs. Wohnfläche 40–300 m²) hat SGD enorme Schwierigkeiten und braucht deutlich mehr Iterationen oder divergiert.",
+      "questions": [
+        {
+          "id": "q-22-1",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Für ein neues Beispiel x ergibt das Skalarprodukt z = θ^T x = 0. Welchen Wahrscheinlichkeitswert h_θ(x) = σ(0) gibt die logistische Regression aus?",
+              "answer": 0.5,
+              "tolerance": 0.001,
+              "unit": ""
+            },
+            {
+              "prompt": "In einer logistischen Regression mit θ_0 = -3, θ_1 = 1, θ_2 = 1 wird ein Punkt x = (x_1=2, x_2=1) ausgewertet. Welchen Wahrscheinlichkeitswert h_θ(x) = σ(θ^T x) gibt das Modell aus?",
+              "answer": 0.5,
+              "tolerance": 0.001,
+              "unit": ""
+            }
+          ],
+          "explanation": "z = -3 + 1*2 + 1*1 = 0 -> σ(0) = 1 / (1 + e⁰) = 0.5. Genau hier liegt die Entscheidungsgrenze."
+        },
+        {
+          "id": "q-22-2",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "In 2D liegen alle positiven Beispiele (y = 1) innerhalb eines Kreises mit Radius 1 um den Ursprung (x_1² + x_2² < 1). Welche Hypothese der logistischen Regression trennt diese Daten sauber?",
+              "options": [
+                "h_θ(x) = σ(θ_0 + θ_1 * x_1 + θ_2 * x_2)",
+                "h_θ(x) = σ(θ_0 + θ_1 * x_1² + θ_2 * x_2²) mit z. B. θ_0 = 1, θ_1 = -1, θ_2 = -1",
+                "h_θ(x) = θ_0 + θ_1 * x_1"
+              ],
+              "answer": 1
+            },
+            {
+              "prompt": "Wie kann ein lineares Klassifikationsmodell wie die logistische Regression eine nichtlineare (z. B. ellipsenförmige) Entscheidungsgrenze im 2D-Merkmalsraum erzeugen?",
+              "options": [
+                "Indem man polynomiale Feature-Kombinationen (wie x_1², x_2², x_1*x_2) als zusätzliche Eingabemerkmale hinzufügt.",
+                "Indem man die Lernrate α auf einen negativen Wert setzt.",
+                "Gar nicht – logistische Regression kann ausschließlich gerade Linien ziehen."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Für θ_0 = 1, θ_1 = -1, θ_2 = -1 gilt 1 - x_1² - x_2² > 0 genau innerhalb des Einheitskreises x_1² + x_2² < 1."
+        },
+        {
+          "id": "q-22-3",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Wie funktioniert das One-vs.-All-Prinzip (One-vs.-Rest), wenn du mit logistischer Regression 4 verschiedene Blumenarten unterscheiden willst?",
+              "options": [
+                "Es werden 4 binäre Klassifikatoren trainiert (jeweils Klasse k gegen alle anderen 3 zusammen) und am Ende die Klasse mit der höchsten vorhergesagten Wahrscheinlichkeit gewählt.",
+                "Es wird nur ein einzelner binärer Klassifikator trainiert, der alle 4 Klassen gleichzeitig ausgibt.",
+                "Die 4 Klassen werden einfach von 1 bis 4 durchnummeriert und per linearer Regression geschätzt."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Warum verbessert Feature-Skalierung (z. B. StandardScaler) das Training der logistischen Regression mit Gradient Descent erheblich?",
+              "options": [
+                "Weil alle Features danach identische Zielwerte y haben.",
+                "Weil die Konturlinien der Kostenfunktion kreisförmiger werden und der Gradient direkt auf das Minimum zeigt statt im Zickzack zu pendeln.",
+                "Weil dadurch fehlende Werte automatisch gelöscht werden."
+              ],
+              "answer": 1
+            }
+          ],
+          "explanation": "One-vs.-All zerlegt ein K-Klassen-Problem in K binäre Klassifikatoren; Skalierung macht die Optimierungslandschaft rund."
+        },
+        {
+          "id": "q-22-4",
+          "type": "cloze",
+          "variants": [
+            {
+              "prompt": "Die Kostenfunktion der logistischen Regression heißt Binary Cross-Entropy (oder _____). Sie wird verwendet statt MSE, weil sie zusammen mit der Sigmoid-Funktion _____ ist und somit keine lokalen Minima besitzt.",
+              "blanks": [
+                [
+                  "Log Loss",
+                  "Log-Loss"
+                ],
+                [
+                  "konvex",
+                  "convex"
+                ]
+              ]
+            },
+            {
+              "prompt": "Bei der logistischen Regression entspricht die lineare Entscheidungsgrenze der Menge aller Punkte x, für die das Skalarprodukt θ^T x gleich _____ und die Sigmoid-Ausgabe σ(θ^T x) gleich _____ ist.",
+              "blanks": [
+                [
+                  "0",
+                  "null"
+                ],
+                [
+                  "0.5",
+                  "0,5",
+                  "1/2"
+                ]
+              ]
+            }
+          ],
+          "explanation": "Log Loss ist konvex, sodass Gradient Descent garantiert das globale Minimum findet; die Entscheidungsgrenze liegt bei θ^T x = 0 bzw. σ = 0.5."
+        },
+        {
+          "id": "q-22-5",
+          "type": "code",
+          "prompt": "Python-Aufgabe (logistic_regression.ipynb):\nImplementiere die Sigmoid-Funktion sigmoid(z) mit NumPy und skaliere X_train sowie X_test korrekt mit StandardScaler.",
+          "hint": "Sigmoid: 1 / (1 + np.exp(-z)). Scaler: fit_transform nur auf X_train, auf X_test nur transform.",
+          "starterCode": "import numpy as np\nfrom sklearn.preprocessing import StandardScaler\n\ndef sigmoid(z):\n    return ...\n\nscaler = StandardScaler()\nX_train_scaled = ...\nX_test_scaled = ...\n",
+          "solution": "import numpy as np\nfrom sklearn.preprocessing import StandardScaler\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\nscaler = StandardScaler()\nX_train_scaled = scaler.fit_transform(X_train)\nX_test_scaled = scaler.transform(X_test)",
+          "checks": [
+            {
+              "label": "Sigmoid-Funktion mit 1 / (1 + np.exp(-z)) implementieren",
+              "pattern": "1(\\.0)?\\s*/\\s*\\(\\s*1(\\.0)?\\s*\\+\\s*np\\.exp\\s*\\(\\s*-\\s*z\\s*\\)\\s*\\)"
+            },
+            {
+              "label": "X_train mit scaler.fit_transform(X_train) fitten und skalieren",
+              "pattern": "scaler\\.fit_transform\\s*\\(\\s*X_train\\s*\\)"
+            },
+            {
+              "label": "X_test nur mit scaler.transform(X_test) skalieren (ohne Data Leakage)",
+              "pattern": "scaler\\.transform\\s*\\(\\s*X_test\\s*\\)"
+            }
+          ],
+          "explanation": "1 / (1 + np.exp(-z)) berechnet die Sigmoid-Funktion vektorisiert; StandardScaler wird nur auf X_train gefittet."
+        }
+      ]
+    },
+    {
+      "id": "b2-3",
+      "dayLabel": "Donnerstag, 03.12.",
+      "title": "2.3 Feature-Selektion, Polynomial-Features & Optimierungs-Varianten",
+      "notebooks": "01-Uebung (linear_regression.ipynb), VL Feature-Auswahl & SGD",
+      "overview": "Nicht jedes Merkmal verbessert ein Modell – irrelevante oder stark korrelierte Merkmale erhöhen die Varianz (Overfitting) und Rechenzeit. Außerdem unterscheiden wir zwischen Batch Gradient Descent, Stochastic Gradient Descent (SGD) und Mini-Batch Gradient Descent.",
+      "steps": [
+        "Forward Feature Selection (Vorwärtsauswahl): Starte mit leerem Modell (0 Features), füge in jedem Schritt das eine Feature hinzu, das den Validierungsfehler am stärksten senkt, und stoppe, wenn keine Verbesserung mehr eintritt.",
+        "Backward Elimination (Rückwärtsauswahl): Starte mit allen n Features und entferne schrittweise das jeweils unwichtigste Feature.",
+        "Batch Gradient Descent: Berechnet den Gradienten über ALLE m Trainingsbeispiele pro Update-Schritt (glatter Verlauf, aber langsam bei riesigen Datensätzen).",
+        "Stochastic Gradient Descent (SGD): Aktualisiert θ nach JEDEM einzelnen Trainingsbeispiel (sehr schnell, aber verrauschter Zickzack-Verlauf um das Minimum -> Lernrate über die Zeit verkleinern!).",
+        "Mini-Batch Gradient Descent: Kompromiss aus beiden – nutzt kleine Pakete (z. B. 32 oder 64 Beispiele) pro Update."
+      ],
+      "formulas": "Anzahl polynomialer Features (Grad d=2, n=2): [1, x_1, x_2, x_1², x_1*x_2, x_2²] -> 6 Terme",
+      "traps": "1) Forward/Backward Feature Selection muss auf Validierungsdaten (oder per Cross-Validation) bewertet werden – auf Trainingsdaten sinkt der Fehler mit jedem zusätzlichen Feature immer weiter (bis zum Overfitting)!\n2) Beim SGD springt die Kostenfunktion J(θ) im Einzelbeispiel-Rauschen leicht auf und ab, statt streng monoton zu fallen.",
+      "questions": [
+        {
+          "id": "q-23-1",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Worin besteht der Hauptunterschied zwischen Batch Gradient Descent und Stochastic Gradient Descent (SGD)?",
+              "options": [
+                "Batch GD berechnet den Gradienten über den gesamten Trainingsdatensatz pro Update; SGD aktualisiert die Parameter nach jedem einzelnen Trainingsbeispiel.",
+                "SGD findet immer analytisch ohne Lernrate das globale Minimum.",
+                "Batch GD funktioniert nur für Entscheidungsbäume."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Warum schwankt die Kostenfunktion J(θ) beim Stochastic Gradient Descent (SGD) auch in der Nähe des Minimums oft leicht auf und ab?",
+              "options": [
+                "Weil jeder Schritt nur auf dem Gradienten eines einzelnen (verrauschten) Trainingsbeispiels basiert.",
+                "Weil SGD die Lernrate automatisch auf 100 setzt.",
+                "Weil SGD keinen Bias-Term verwendet."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "SGD ist bei großen Datenmengen viel schneller als Batch GD, oszilliert aber wegen der Einzelbeispiel-Updates um das Minimum."
+        },
+        {
+          "id": "q-23-2",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Wie arbeitet Forward Feature Selection?",
+              "options": [
+                "Man startet ohne Features und fügt schrittweise jeweils das Feature hinzu, das die Validierungsleistung am stärksten verbessert.",
+                "Man startet mit allen Features und löscht die Hälfte zufällig.",
+                "Man kombiniert alle Features per K-Means zu einem einzigen Cluster."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Warum darf das Abbruchkriterium bei Forward Feature Selection NICHT allein der Trainingsfehler sein?",
+              "options": [
+                "Weil der Trainingsfehler mit jedem hinzugefügten Feature fast immer weiter sinkt (selbst bei reinem Rauschen) und das Modell so stark überanpasst (Overfitting).",
+                "Weil der Trainingsfehler bei mehr Features immer steigt.",
+                "Weil Trainingsdaten keine Labels haben."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Jedes zusätzliche Feature gibt dem Modell mehr Freiheitsgrade auf den Trainingsdaten – nur die Validierungsleistung zeigt, ob das Feature wirklich generalisiert."
+        },
+        {
+          "id": "q-23-3",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Du erweiterst 2 Eingabemerkmale (x_1, x_2) auf alle polynomialen Terme bis Grad 2 inklusive Bias-Term (1, x_1, x_2, x_1², x_1*x_2, x_2²). Wie viele Merkmale/Parameter hat das Modell insgesamt?",
+              "answer": 6,
+              "tolerance": 0,
+              "unit": "Parameter"
+            },
+            {
+              "prompt": "Wenn ein Datensatz m = 1.000 Trainingsbeispiele hat und du Mini-Batch Gradient Descent mit einer Batch-Größe von 50 verwendest: Wie viele Parameter-Updates (Schritte) finden innerhalb einer vollständigen Epoche statt?",
+              "answer": 20,
+              "tolerance": 0,
+              "unit": "Updates"
+            }
+          ],
+          "explanation": "Bei 2 Features und Grad 2 entstehen 6 Terme; bei m=1000 und Batch-Size=50 sind es 1000 / 50 = 20 Updates pro Epoche."
+        }
+      ]
+    },
+    {
+      "id": "b3-1",
+      "dayLabel": "Freitag, 04.12.",
+      "title": "3.1 Imputation, One-Hot-Encoding & Random Forest / Bagging / Boosting",
+      "notebooks": "05-Uebung (housing_prices.ipynb), VL Pre-Processing & Ensembles",
+      "overview": "Reale Datensätze enthalten gemischte Datentypen (Zahlen und Textkategorien) sowie fehlende Werte (NaN). Mit SimpleImputer und OneHotEncoder bereiten wir sie sauber auf. Danach vergleichen wir Ensemble-Methoden: Bagging/Random Forest (parallele Bäume reduzieren Varianz) vs. Boosting (sequentielle Bäume korrigieren Fehler der Vorgänger).",
+      "steps": [
+        "1. Fehlende Werte füllen (SimpleImputer): Numerische Spalten mit strategy='median' (robust gegen Ausreißer) oder 'mean'; kategorische Spalten mit strategy='most_frequent'.",
+        "2. Kategorien kodieren (OneHotEncoder): Wandelt Textkategorien in binäre 0/1-Spalten um (sparse_output=False, handle_unknown='ignore').",
+        "3. Bagging & Random Forest: Trainiert viele unabhängige Entscheidungsbäume parallel auf Bootstrap-Stichproben (Ziehen mit Zurücklegen). Random Forest wählt zusätzlich an jedem Split nur eine zufällige Teilmenge von Merkmalen (dekorreliert die Bäume -> senkt Overfitting/Varianz!).",
+        "4. Boosting (z. B. AdaBoost / Gradient Boosting): Trainiert schwache Modelle (oft flache Bäume) sequentiell nacheinander, wobei jedes neue Modell besonders auf die bisher falsch vorhergesagten Beispiele achtet (senkt Bias!).",
+        "5. Hyperparameter-Tuning: Mit GridSearchCV(estimator, param_grid, cv=5) beste Parameter per Cross-Validation auf den Trainingsdaten suchen."
+      ],
+      "formulas": "OneHotEncoder(handle_unknown='ignore', sparse_output=False)\nGridSearchCV(estimator=RandomForestRegressor(), param_grid={'n_estimators': [50, 100]}, cv=5)",
+      "traps": "1) Warum nicht einfach 1, 2, 3 für nominale Kategorien ('Rot'=1, 'Blau'=2, 'Grün'=3) vergeben? Weil Modelle dann eine falsche Rangfolge/Distanz annehmen.\n2) Ohne handle_unknown='ignore' stürzt transform(X_test) ab, wenn im Testset eine neue Kategorie auftaucht.\n3) Unterschied Random Forest vs. Boosting: Random Forest = parallel & unabhängig (reduziert Varianz); Boosting = sequentiell & fehlerkorrigierend (reduziert Bias, kann bei zu vielen Schritten aber überanpassen).",
+      "questions": [
+        {
+          "id": "q-31-1",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Welche Imputations-Strategie ist bei SimpleImputer für eine kategorische Textspalte (z. B. 'Zentralheizung', 'Gas', NaN) geeignet?",
+              "options": [
+                "strategy='mean'",
+                "strategy='median'",
+                "strategy='most_frequent'"
+              ],
+              "answer": 2
+            },
+            {
+              "prompt": "Eine numerische Spalte 'Wohnflaeche' enthält einige NaN-Werte sowie vereinzelte extreme Luxusvillen als Ausreißer. Welche Imputationsstrategie ist robuster?",
+              "options": [
+                "strategy='median'",
+                "strategy='mean'",
+                "Kategorisches One-Hot-Encoding"
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Für Textkategorien nutzt man 'most_frequent'; bei numerischen Spalten mit Ausreißern ist der Median deutlich robuster als der Mittelwert."
+        },
+        {
+          "id": "q-31-2",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Warum setzt man beim OneHotEncoder in der Praxis den Parameter handle_unknown='ignore'?",
+              "options": [
+                "Damit fehlende Zahlenwerte automatisch durch 0 ersetzt werden.",
+                "Damit das Modell beim Anwenden auf Testdaten nicht mit einem Fehler abbricht, falls dort eine bisher ungesehene Kategorie auftritt.",
+                "Damit alle Spalten automatisch normalisiert werden."
+              ],
+              "answer": 1
+            },
+            {
+              "prompt": "Was unterscheidet einen Random Forest von einfachem Bagging (Bootstrap Aggregating) von Entscheidungsbäumen?",
+              "options": [
+                "Random Forest betrachtet zusätzlich an jedem Split nur eine zufällige Teilmenge der Merkmale, damit nicht alle Bäume dasselbe dominante Top-Feature wählen.",
+                "Random Forest trainiert alle Bäume streng sequentiell hintereinander.",
+                "Random Forest verwendet nur einen einzigen Baum."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "handle_unknown='ignore' verhindert Abstürze bei neuen Test-Kategorien; die zufällige Merkmalsauswahl im Random Forest dekorreliert die einzelnen Bäume."
+        },
+        {
+          "id": "q-31-3",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Du führst GridSearchCV mit cv=5 für ein Parameter-Raster mit 3 Werten für n_estimators ([50, 100, 200]) und 2 Werten für max_depth ([5, 10]) durch. Wie viele einzelne Modell-Trainingsläufe (Fits) führt GridSearchCV insgesamt durch?",
+              "answer": 30,
+              "tolerance": 0,
+              "unit": "Fits"
+            },
+            {
+              "prompt": "GridSearchCV mit cv=4 testet 4 Lernraten und 3 Regularisierungswerte λ. Wie viele Trainingsläufe (Fits) werden insgesamt ausgeführt?",
+              "answer": 48,
+              "tolerance": 0,
+              "unit": "Fits"
+            }
+          ],
+          "explanation": "Anzahl Kombinationen mal Anzahl Folds: 3 * 2 * 5 = 30 Fits bzw. 4 * 3 * 4 = 48 Fits."
+        },
+        {
+          "id": "q-31-4",
+          "type": "cloze",
+          "variants": [
+            {
+              "prompt": "Im Gegensatz zu einer einfachen Zahlencodierung (1, 2, 3) vermeidet _____, dass ein ML-Algorithmus eine künstliche _____ zwischen nominalen Kategorien wie Stadtteilen hineininterpretiert.",
+              "blanks": [
+                [
+                  "One-Hot-Encoding",
+                  "OneHotEncoder",
+                  "One-Hot Encoding"
+                ],
+                [
+                  "Reihenfolge",
+                  "Ordnung",
+                  "Rangfolge",
+                  "Distanz"
+                ]
+              ]
+            },
+            {
+              "prompt": "Während beim Bagging / Random Forest viele Bäume unabhängig und _____ trainiert werden, arbeitet _____ sequentiell, indem jedes neue Modell die Fehler der vorherigen Modelle gezielt korrigiert.",
+              "blanks": [
+                [
+                  "parallel",
+                  "gleichzeitig"
+                ],
+                [
+                  "Boosting",
+                  "Gradient Boosting",
+                  "AdaBoost"
+                ]
+              ]
+            }
+          ],
+          "explanation": "One-Hot-Encoding verhindert künstliche Rangfolgen; Bagging arbeitet parallel, Boosting sequentiell."
+        },
+        {
+          "id": "q-31-5",
+          "type": "code",
+          "prompt": "Python-Aufgabe (housing_prices.ipynb):\nInitialisiere den SimpleImputer (Median) für numerische Daten, fitte ihn auf X_train_num, transformiere X_test_num und konfiguriere OneHotEncoder(handle_unknown='ignore', sparse_output=False).",
+          "hint": "Parameter nur aus den Trainingsdaten lernen (fit_transform), auf Testdaten nur anwenden (transform).",
+          "starterCode": "from sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import OneHotEncoder\n\nnum_imputer = ...\nX_train_num_clean = ...\nX_test_num_clean = ...\n\nohe = ...\n",
+          "solution": "from sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import OneHotEncoder\n\nnum_imputer = SimpleImputer(strategy='median')\nX_train_num_clean = num_imputer.fit_transform(X_train_num)\nX_test_num_clean = num_imputer.transform(X_test_num)\n\nohe = OneHotEncoder(handle_unknown='ignore', sparse_output=False)",
+          "checks": [
+            {
+              "label": "SimpleImputer mit strategy='median' erstellen",
+              "pattern": "SimpleImputer\\s*\\([^)]*strategy\\s*=\\s*['\"]median['\"]"
+            },
+            {
+              "label": "X_train_num mit fit_transform(X_train_num) fitten",
+              "pattern": "num_imputer\\.fit_transform\\s*\\(\\s*X_train_num\\s*\\)"
+            },
+            {
+              "label": "X_test_num nur mit transform(X_test_num) transformieren",
+              "pattern": "num_imputer\\.transform\\s*\\(\\s*X_test_num\\s*\\)"
+            },
+            {
+              "label": "OneHotEncoder mit handle_unknown='ignore' und sparse_output=False",
+              "pattern": "OneHotEncoder\\s*\\((?=[^)]*handle_unknown\\s*=\\s*['\"]ignore['\"])(?=[^)]*sparse(_output)?\\s*=\\s*False)"
+            }
+          ],
+          "explanation": "Exakt dieses Pattern aus housing_prices.ipynb verhindert Data Leakage und behandelt neue Test-Kategorien sauber."
+        },
+        {
+          "id": "q-31-6",
+          "type": "code",
+          "prompt": "Python-Aufgabe (housing_prices.ipynb):\nStarte eine 5-Fold GridSearchCV für RandomForestRegressor(random_state=42) über param_grid = {'n_estimators': [50, 100]} und greife auf das beste Modell zu.",
+          "hint": "GridSearchCV bekommt Modell, Parameterraster und cv=5. Danach .fit(X_train, y_train) aufrufen und best_estimator_ auslesen.",
+          "starterCode": "from sklearn.ensemble import RandomForestRegressor\nfrom sklearn.model_selection import GridSearchCV\n\nrf = RandomForestRegressor(random_state=42)\nparam_grid = {'n_estimators': [50, 100]}\n\ngrid = ...\n# Training auf X_train, y_train\n...\nbest_model = ...\n",
+          "solution": "from sklearn.ensemble import RandomForestRegressor\nfrom sklearn.model_selection import GridSearchCV\n\nrf = RandomForestRegressor(random_state=42)\nparam_grid = {'n_estimators': [50, 100]}\n\ngrid = GridSearchCV(rf, param_grid, cv=5)\ngrid.fit(X_train, y_train)\nbest_model = grid.best_estimator_",
+          "checks": [
+            {
+              "label": "GridSearchCV mit rf, param_grid und cv=5 initialisieren",
+              "pattern": "GridSearchCV\\s*\\([^)]*cv\\s*=\\s*5"
+            },
+            {
+              "label": "GridSearchCV auf (X_train, y_train) trainieren (grid.fit)",
+              "pattern": "grid\\.fit\\s*\\(\\s*X_train\\s*,\\s*y_train\\s*\\)"
+            },
+            {
+              "label": "Bestes Modell über grid.best_estimator_ auslesen",
+              "pattern": "grid\\.best_estimator_"
+            }
+          ],
+          "explanation": "GridSearchCV testet alle Kandidaten per Cross-Validation auf den Trainingsdaten und speichert den Sieger in best_estimator_."
+        }
+      ]
+    },
+    {
+      "id": "b4-1",
+      "dayLabel": "Samstag, 05.12.",
+      "title": "4.1 Evaluationsmetriken: Confusion Matrix, Precision, Recall, Spezifität, F1, ROC & PRC",
+      "notebooks": "05-Uebung (creditcard_fraud.ipynb), VL Evaluations-Metriken & Formelsammlung",
+      "overview": "Die Kostenfunktion beim Training spiegelt nicht immer das praktische Ziel wider. Besonders bei seltenen Ereignissen (z. B. seltene Krankheit < 5 % oder Kreditkartenbetrug < 0.2 %) täuscht die Accuracy komplett. Wir müssen je nach Anwendungsfall zwischen Precision, Recall, Spezifität, F1, ROC-AUC und PRC-AUC wählen.",
+      "steps": [
+        "Confusion Matrix verstehen: TP (richtig positiv), FP (Fehlalarm / Typ-I-Fehler), FN (übersehener positiver Fall / Typ-II-Fehler), TN (richtig negativ).",
+        "Precision vs. Recall vs. Spezifität: Precision = TP / (TP + FP); Recall (Sensitivität/TPR) = TP / (TP + FN); Spezifität (TNR) = TN / (TN + FP).",
+        "Schwellwert-Trade-off: Senkt man den Klassifikations-Schwellwert (z. B. von 0.5 auf 0.2), steigt der Recall (man übersieht weniger echte Fälle), aber die Precision sinkt (mehr Fehlalarme FP).",
+        "Multi-Klassen-Mittelung: Macro-Average = ungewichteter Mittelwert über alle Klassen (jede Klasse gleich wichtig, kleine Klassen haben starken Einfluss). Micro-Average = globale TP/FP/FN aufsummieren (große Klassen dominieren).",
+        "Unbalancierte Daten (Minderheitsklasse < 5 %): Reihenfolge der Aussagekraft: Genauigkeit < AUC-ROC < AUC-PRC! Weil PRC (Precision-Recall-Curve) die riesige Zahl der True Negatives ignoriert."
+      ],
+      "formulas": "Accuracy = (TP + TN) / (TP + FP + TN + FN)\nPrecision = TP / (TP + FP)   |   Recall (TPR) = TP / (TP + FN)   |   Spezifität = TN / (TN + FP)\nFPR = 1 - Spezifität = FP / (FP + TN)   |   F1 = 2 * (Precision * Recall) / (Precision + Recall)\nTrapezregel AUC: A = ((a + b) / 2) * h",
+      "traps": "1) Bei 9.990 Gesunden und 10 Infizierten erreicht ein dummes Modell, das immer 'gesund' sagt, 99,9 % Accuracy, aber Recall = 0 %!\n2) In der ROC-Kurve (TPR gegen FPR) bleibt FPR = FP / (FP + TN) wegen des riesigen Nenners TN oft winzig, sodass AUC-ROC trotz vieler Fehlalarme hoch aussieht. AUC-PRC deckt das sofort auf.",
+      "questions": [
+        {
+          "id": "q-41-1",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "In einer Klinik werden 100 Personen getestet: 10 sind wirklich infiziert, 90 sind gesund. Der Test erkennt 6 Infizierte korrekt (TP=6) und schlägt bei 9 Gesunden fälschlich Alarm (FP=9). Berechne die Precision (in %).",
+              "answer": 40,
+              "tolerance": 0.1,
+              "unit": "%"
+            },
+            {
+              "prompt": "Ein Spam-Filter markiert 25 Mails als Spam: Davon sind 20 wirklich Spam (TP=20) und 5 wichtige Mails (FP=5). Wie hoch ist die Precision in %?",
+              "answer": 80,
+              "tolerance": 0.1,
+              "unit": "%"
+            }
+          ],
+          "explanation": "Precision = TP / (TP + FP). Klinik: 6 / (6 + 9) = 40 %. Spam-Filter: 20 / (20 + 5) = 80 %."
+        },
+        {
+          "id": "q-41-2",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Klinik-Test: 10 wirklich Infizierte, davon TP = 6 erkannt und FN = 4 übersehen. Wie hoch ist der Recall (Sensitivität) in %?",
+              "answer": 60,
+              "tolerance": 0.1,
+              "unit": "%"
+            },
+            {
+              "prompt": "Von 80 tatsächlich gesunden Personen (TN + FP = 80) werden 72 korrekt als gesund erkannt (TN = 72) und 8 fälschlich positiv getestet (FP = 8). Berechne die Spezifität in %.",
+              "answer": 90,
+              "tolerance": 0.1,
+              "unit": "%"
+            }
+          ],
+          "explanation": "Recall = TP / (TP + FN) = 6 / 10 = 60 %. Spezifität = TN / (TN + FP) = 72 / 80 = 90 %."
+        },
+        {
+          "id": "q-41-3",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Ein Modell hat Precision = 0.80 und Recall = 0.20. Berechne den F1-Score.",
+              "answer": 0.32,
+              "tolerance": 0.01,
+              "unit": ""
+            },
+            {
+              "prompt": "Berechne den F1-Score für Precision = 0.60 und Recall = 0.60.",
+              "answer": 0.6,
+              "tolerance": 0.01,
+              "unit": ""
+            }
+          ],
+          "explanation": "F1 = 2 * (Precision * Recall) / (Precision + Recall). Für 0.80 und 0.20 ergibt sich 2 * 0.16 / 1.00 = 0.32."
+        },
+        {
+          "id": "q-41-4",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Warum eignet sich bei Kreditkartenbetrug (0,17 % Betrugsfälle) die Precision-Recall-Curve (PRC-AUC) besser als die ROC-Kurve (ROC-AUC)?",
+              "options": [
+                "Weil PRC die große Menge an True Negatives (TN) nicht verwendet und somit Fehlalarme im Verhältnis zu echten Treffern realistisch abbildet.",
+                "Weil ROC-AUC nur für Regressionsprobleme definiert ist.",
+                "Weil PRC-AUC immer genau 1.0 ergibt."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Du möchtest bei einem Krebstest möglichst KEINEN erkrankten Patienten übersehen (FN minimieren), selbst wenn dadurch mehr Gesunde zur Nachuntersuchung gebeten werden. Was musst du tun?",
+              "options": [
+                "Den Entscheidungsschwellwert senken, um den Recall (Sensitivität) zu erhöhen.",
+                "Den Entscheidungsschwellwert auf 0.99 anheben.",
+                "Ausschließlich die Accuracy maximieren."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Bei stark unbalancierten Daten ignoriert PRC die riesige TN-Zahl; ein niedrigerer Schwellwert steigert den Recall auf Kosten der Precision."
+        },
+        {
+          "id": "q-41-5",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Was ist der Unterschied zwischen Macro-Averaging und Micro-Averaging bei 3 Klassen (A, B, C) mit ungleicher Klassengröße?",
+              "options": [
+                "Macro bildet erst globale Summen über TP, FP, FN; Micro mittelt die Klassen-Scores.",
+                "Macro berechnet Precision/Recall/F1 je Klasse und bildet den ungewichteten Durchschnitt (alle Klassen gleich wichtig); Micro summiert zuerst TP, FP, FN über alle Klassen (häufige Klassen dominieren).",
+                "Beide liefern immer exakt denselben Zahlenwert."
+              ],
+              "answer": 1
+            },
+            {
+              "prompt": "In einem Multi-Klassen-Problem gibt es 2 sehr häufige Klassen (je 1.000 Beispiele) und 1 extrem seltene, aber kritische Klasse (10 Beispiele). Welche Mittelung deckt Schwächen in der seltenen Klasse am deutlichsten auf?",
+              "options": [
+                "Macro-Averaging, weil alle 3 Klassen mit genau 1/3 in den Gesamtwert eingehen.",
+                "Micro-Averaging, weil die 10 Beispiele gegenüber 2.000 kaum ins Gewicht fallen.",
+                "Accuracy."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Bei Macro hat eine seltene Klasse genauso viel Gewicht wie eine häufige Klasse."
+        },
+        {
+          "id": "q-41-6",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Trapezregel für AUC (Folie 23): Ein Abschnitt der ROC-Kurve geht von (FPR=0.20, TPR=0.60) zu (FPR=0.50, TPR=0.80). Berechne den Flächeninhalt A dieses einen Trapezes.",
+              "answer": 0.21,
+              "tolerance": 0.005,
+              "unit": ""
+            },
+            {
+              "prompt": "Berechne mit der Trapezregel die Fläche unter zwei Punkten einer Kurve: (x_1=0.0, y_1=0.40) und (x_2=0.25, y_2=0.80).",
+              "answer": 0.15,
+              "tolerance": 0.005,
+              "unit": ""
+            }
+          ],
+          "explanation": "A = ((a + b) / 2) * h. Im ersten Fall: ((0.60 + 0.80)/2) * 0.30 = 0.21; im zweiten Fall: ((0.40 + 0.80)/2) * 0.25 = 0.15."
+        }
+      ]
+    },
+    {
+      "id": "b4-2",
+      "dayLabel": "Samstag, 05.12.",
+      "title": "4.2 Anomaliedetektion (GaussianMixture, score_samples & Schwellwert ε)",
+      "notebooks": "05-Uebung (creditcard_fraud.ipynb), VL Anomaliedetektion",
+      "overview": "Wenn nur extrem wenige positive Beispiele (Anomalien, z. B. defekte Turbinen oder Betrugsfälle) existieren, trainieren wir kein klassisches Klassifikationsmodell auf beiden Klassen, sondern modellieren die Wahrscheinlichkeitsdichte p(x) des Normalzustands (y = 0).",
+      "steps": [
+        "1. Trainingsdaten filtern: Nur normale Beispiele (y = 0) zum Fitten verwenden! (z. B. fehlerfreie Transaktionen).",
+        "2. Dichtemodell anpassen: GaussianMixture(n_components=...) auf X_train_normal fitten.",
+        "3. Anomalie-Score berechnen: gm.score_samples(X) liefert die Log-Likelihood log p(x). Da Ausreißer eine sehr kleine Dichte p(x) haben, ist log p(x) stark negativ -> mit -1 multiplizieren, damit Anomalien hohe positive Scores bekommen!",
+        "4. Schwellwert ε bestimmen: Auf den Validierungsdaten (die normale Beispiele UND einige Anomalien enthalten) über precision_recall_curve den besten Schwellwert ε für den höchsten F1-Score suchen.",
+        "5. Vorhersage: Wenn p(x) < ε (bzw. Anomalie-Score > Schwellwert) -> Anomalie (y = 1), sonst normal (y = 0)."
+      ],
+      "formulas": "Entscheidungsregel: y = 1 (Anomalie), falls p(x) < ε   |   y = 0 (Normal), falls p(x) ≥ ε\nSklearn-Score: anomaly_scores = gm.score_samples(X) * -1",
+      "traps": "1) Warum im Training keine Anomalien beimischen? Weil GaussianMixture den Normalzustand lernen soll; gemischte Labels verwässern die Dichte.\n2) Warum braucht man Anomalien im Validierungs- und Testset? Um den Schwellwert ε festzulegen und Precision/Recall/F1 messen zu können!",
+      "questions": [
+        {
+          "id": "q-42-1",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Welche Daten werden bei der Anomaliedetektion mit GaussianMixture für gm.fit(...) verwendet?",
+              "options": [
+                "Ausschließlich normale Trainingsbeispiele der Klasse y = 0.",
+                "Ein 50/50-Gemisch aus normalen Daten und Test-Anomalien.",
+                "Ausschließlich die Anomalien (y = 1)."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Wozu werden bei der Anomaliedetektion die wenigen bekannten Anomalie-Beispiele (y = 1) stattdessen aufgeteilt?",
+              "options": [
+                "In den Validierungs- und Testdatensatz, um den Schwellwert ε zu optimieren und die finale Erkennungsleistung (Precision/Recall/F1) zu messen.",
+                "Sie werden komplett gelöscht und gar nicht genutzt.",
+                "Sie werden in das Training des Normalmodells gemischt."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Das Dichtemodell p(x) wird nur auf den fehlerfreien Beispielen trainiert; die wenigen Anomalien gehören in Validierung (für ε) und Test."
+        },
+        {
+          "id": "q-42-2",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "In creditcard_fraud.ipynb wird gm.score_samples(X) mit -1 multipliziert. Warum?",
+              "options": [
+                "Weil score_samples negative Log-Likelihoods zurückgibt (Ausreißer sind stark negativ) und wir für PRC/Schwellwert hohe positive Werte für Anomalien benötigen.",
+                "Weil Python keine negativen Floats vergleichen kann.",
+                "Um die Standardabweichung auf 1 zu normieren."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Ein Punkt x hat eine sehr niedrige Wahrscheinlichkeitsdichte p(x) unter dem Normalmodell. Was bedeutet das für p(x) < ε?",
+              "options": [
+                "Der Punkt weicht stark vom Normalzustand ab und wird als Anomalie (y = 1) klassifiziert.",
+                "Der Punkt liegt exakt im Zentrum der Normalverteilung (y = 0).",
+                "Das Modell muss neu trainiert werden."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Niedriges p(x) bedeutet stark negative Log-Likelihood log p(x) – nach Multiplikation mit -1 erhalten Anomalien hohe positive Scores."
+        },
+        {
+          "id": "q-42-3",
+          "type": "cloze",
+          "variants": [
+            {
+              "prompt": "Wann unterscheidet man zwischen Anomaliedetektion und klassischem Supervised Learning?\nBei extrem wenigen positiven Beispielen (z. B. 0–20 Anomalien) und vielen völlig verschiedenen möglichen Fehlerarten wählt man _____; bei vielen positiven Beispielen beider Klassen wählt man _____.",
+              "blanks": [
+                [
+                  "Anomaliedetektion",
+                  "Anomaly Detection"
+                ],
+                [
+                  "Supervised Learning",
+                  "überwachtes Lernen",
+                  "Klassifikation"
+                ]
+              ]
+            },
+            {
+              "prompt": "Bei der Anomaliedetektion wird ein Datenpunkt x als Anomalie eingestuft, sobald seine geschätzte Wahrscheinlichkeitsdichte p(x) kleiner als der Schwellwert _____ ist.",
+              "blanks": [
+                [
+                  "epsilon",
+                  "ε",
+                  "eps"
+                ]
+              ]
+            }
+          ],
+          "explanation": "Bei wenigen positiven Beispielen modelliert man p(x) und prüft p(x) < ε."
+        },
+        {
+          "id": "q-42-4",
+          "type": "code",
+          "prompt": "Python-Aufgabe (creditcard_fraud.ipynb):\nFitte GaussianMixture(n_components=1, random_state=42) nur auf X_train_normal, berechne die positiven Anomalie-Scores auf X_val und rufe precision_recall_curve(y_val, scores) auf.",
+          "hint": "gm.fit(X_train_normal), dann scores = gm.score_samples(X_val) * -1, danach precision_recall_curve(y_val, scores).",
+          "starterCode": "import numpy as np\nfrom sklearn.mixture import GaussianMixture\nfrom sklearn.metrics import precision_recall_curve\n\ngm = GaussianMixture(n_components=1, random_state=42)\n# TODO: Nur auf normalen Daten fitten & Anomalie-Scores (* -1) berechnen\n...\nscores = ...\nprec, rec, thresholds = ...\n",
+          "solution": "import numpy as np\nfrom sklearn.mixture import GaussianMixture\nfrom sklearn.metrics import precision_recall_curve\n\ngm = GaussianMixture(n_components=1, random_state=42)\ngm.fit(X_train_normal)\nscores = gm.score_samples(X_val) * -1\nprec, rec, thresholds = precision_recall_curve(y_val, scores)",
+          "checks": [
+            {
+              "label": "Dichtemodell ausschließlich auf normalen Trainingsdaten fitten (gm.fit(X_train_normal))",
+              "pattern": "gm\\.fit\\s*\\(\\s*X_train_normal\\s*\\)"
+            },
+            {
+              "label": "Log-Likelihoods auf X_val mit gm.score_samples(X_val) berechnen",
+              "pattern": "gm\\.score_samples\\s*\\(\\s*X_val\\s*\\)"
+            },
+            {
+              "label": "Vorzeichen mit * -1 (oder Minuszeichen) umkehren",
+              "pattern": "(\\*\\s*-\\s*1|-\\s*1\\s*\\*|-\\s*gm\\.score_samples)"
+            },
+            {
+              "label": "Precision-Recall-Kurve auf (y_val, scores) berechnen",
+              "pattern": "precision_recall_curve\\s*\\(\\s*y_val\\s*,\\s*scores\\s*\\)"
+            }
+          ],
+          "explanation": "Exakt so wird in creditcard_fraud.ipynb der Schwellwert auf den Validierungsdaten über precision_recall_curve gesucht."
+        }
+      ]
+    },
+    {
+      "id": "b4-3",
+      "dayLabel": "Samstag, 05.12.",
+      "title": "4.3 K-Nearest Neighbors (KNN), Distanzmaße & Parzen Windows",
+      "notebooks": "knn.ipynb (mushroom_small.csv), VL Distanzmaße & KNN",
+      "overview": "KNN ist ein nicht-parametrisches, instanzbasiertes Verfahren ('Lazy Learning'): Im Training werden lediglich die Trainingsdaten gespeichert. Bei einer neuen Anfrage x werden die K nächsten Nachbarn im Merkmalsraum gesucht und per Mehrheitsentscheid (Klassifikation) oder Mittelwert (Regression) ausgewertet.",
+      "steps": [
+        "Wahl von K: K = 1 führt zu stark zerklüfteten Grenzen (Overfitting, empfindlich gegen Ausreißer). Ein größeres K glättet die Entscheidungsgrenze; zu großes K führt zu Underfitting (bei K = m wird immer die globale Mehrheitsklasse vorhergesagt).",
+        "Euklidische Distanz (Minkowski p = 2): Luftlinie im stetigen Raum: sqrt(Σ (x_i - y_i)²).",
+        "Manhattan-Distanz (Minkowski p = 1): Gitterabstand: Σ |x_i - y_i|.",
+        "Hamming-Distanz: Zählt die Anzahl der Positionen, an denen sich zwei kategorische Vektoren unterscheiden (ideal für Pilz-Merkmale in knn.ipynb!).",
+        "Vergleich mit Parzen Windows: KNN hält die Anzahl K der Nachbarn fest (der Radius passt sich der Datendichte an). Parzen Windows hält das Fenstervolumen h fest (die Anzahl der Punkte im Fenster schwankt)."
+      ],
+      "formulas": "Minkowski-Distanz: d(x, y) = ( Σ |x_i - y_i|^p )^(1/p)\nEuklidisch (p=2): sqrt(Σ (x_i - y_i)²)   |   Manhattan (p=1): Σ |x_i - y_i|\nHamming-Distanz: Anzahl ungleicher Merkmale",
+      "traps": "1) Feature-Skalierung ist bei KNN Pflicht! Wenn ein Feature zwischen 0 und 10.000 liegt und ein anderes zwischen 0 und 1, dominiert das große Feature die Distanz komplett.\n2) Bei rein kategorischen Daten (mushroom_small.csv) eignet sich Hamming- bzw. Manhattan-Distanz nach One-Hot-Encoding deutlich besser als naive Zahlencodierung.",
+      "questions": [
+        {
+          "id": "q-43-1",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Berechne die Hamming-Distanz zwischen zwei Pilz-Merkmalsvektoren x = ['braun', 'glatt', 'wald'] und y = ['braun', 'schuppig', 'wiese'].",
+              "answer": 2,
+              "tolerance": 0,
+              "unit": "Unterschiede"
+            },
+            {
+              "prompt": "Berechne die Hamming-Distanz zwischen den zwei binären Vektoren a = [1, 0, 1, 1, 0] und b = [1, 1, 1, 0, 0].",
+              "answer": 2,
+              "tolerance": 0,
+              "unit": "Unterschiede"
+            }
+          ],
+          "explanation": "Die Hamming-Distanz zählt die Positionen, an denen sich beide Vektoren unterscheiden – in beiden Beispielen sind es genau 2 Positionen."
+        },
+        {
+          "id": "q-43-2",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Berechne die Manhattan-Distanz (Minkowski mit p = 1) zwischen A = (2, 5) und B = (6, 2).",
+              "answer": 7,
+              "tolerance": 0,
+              "unit": ""
+            },
+            {
+              "prompt": "Berechne die euklidische Distanz (Minkowski mit p = 2) zwischen P = (1, 2) und Q = (4, 6).",
+              "answer": 5,
+              "tolerance": 0.01,
+              "unit": ""
+            }
+          ],
+          "explanation": "Manhattan: |2-6| + |5-2| = 4 + 3 = 7. Euklidisch: sqrt((4-1)² + (6-2)²) = sqrt(9 + 16) = 5."
+        },
+        {
+          "id": "q-43-3",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Was passiert bei KNN, wenn du K = 1 wählst und einen verrauschten Datensatz mit einzelnen Ausreißern hast?",
+              "options": [
+                "Overfitting: Jeder Ausreißer erzeugt eine eigene kleine Insel um sich herum.",
+                "Underfitting: Das Modell sagt immer nur die Mehrheitsklasse voraus.",
+                "KNN funktioniert nur für K ≥ 5."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Was passiert im Extremfall bei KNN, wenn K gleich der gesamten Anzahl aller Trainingspunkte m gewählt wird (K = m)?",
+              "options": [
+                "Starkes Underfitting: Jeder neue Punkt erhält dieselben m Nachbarn, sodass immer nur die globale Mehrheitsklasse vorhergesagt wird.",
+                "Perfekte Klassifikation ohne Fehler.",
+                "Overfitting auf jeden einzelnen Punkt."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "K = 1 führt zu Overfitting (empfindlich gegen Rauschen); K = m führt zu starkem Underfitting."
+        },
+        {
+          "id": "q-43-4",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Worin unterscheidet sich KNN von Parzen Windows?",
+              "options": [
+                "KNN hält die Nachbaranzahl K konstant (variabler Radius); Parzen Windows hält die Fenstergröße/das Volumen h konstant (variable Nachbaranzahl).",
+                "Parzen Windows ist ein neuronales Netz mit 3 Schichten.",
+                "KNN funktioniert nur für Regression."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Warum bezeichnet man KNN als 'Lazy Learner' (träges Lernverfahren)?",
+              "options": [
+                "Weil im Training keine Parameter gelernt werden (nur Speichern der Daten) und die eigentliche Rechenarbeit erst bei der Vorhersage durch Distanzberechnung stattfindet.",
+                "Weil KNN nur 10 Datenpunkte verarbeiten kann.",
+                "Weil KNN keine Distanzfunktionen nutzt."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "KNN speichert beim fit() nur die Daten und berechnet Distanzen erst beim predict(); der Radius passt sich automatisch der Datendichte an."
+        },
+        {
+          "id": "q-43-5",
+          "type": "code",
+          "prompt": "Python-Aufgabe (knn.ipynb):\nTrainiere einen KNeighborsClassifier(n_neighbors=5, metric='hamming') auf X_train_enc, y_train und berechne die Vorhersage auf X_test_enc.",
+          "hint": "KNeighborsClassifier(n_neighbors=5, metric='hamming') instanziieren, mit .fit() trainieren und mit .predict() vorhersagen.",
+          "starterCode": "from sklearn.neighbors import KNeighborsClassifier\n\nknn = ...\n# Training und Vorhersage\n...\ny_pred = ...\n",
+          "solution": "from sklearn.neighbors import KNeighborsClassifier\n\nknn = KNeighborsClassifier(n_neighbors=5, metric='hamming')\nknn.fit(X_train_enc, y_train)\ny_pred = knn.predict(X_test_enc)",
+          "checks": [
+            {
+              "label": "KNeighborsClassifier mit n_neighbors=5 und metric='hamming' erstellen",
+              "pattern": "KNeighborsClassifier\\s*\\((?=[^)]*n_neighbors\\s*=\\s*5)(?=[^)]*metric\\s*=\\s*['\"]hamming['\"])"
+            },
+            {
+              "label": "Modell auf (X_train_enc, y_train) fitten",
+              "pattern": "knn\\.fit\\s*\\(\\s*X_train_enc\\s*,\\s*y_train\\s*\\)"
+            },
+            {
+              "label": "Vorhersage auf X_test_enc mit knn.predict(...) berechnen",
+              "pattern": "knn\\.predict\\s*\\(\\s*X_test_enc\\s*\\)"
+            }
+          ],
+          "explanation": "In knn.ipynb wird KNeighborsClassifier mit Hamming-Distanz für die kategorischen Pilzmerkmale eingesetzt."
+        }
+      ]
+    },
+    {
+      "id": "b5-1",
+      "dayLabel": "Sonntag, 06.12.",
+      "title": "5.1 Bayes'sche Entscheidungstheorie, Naive Bayes & Add-1-Smoothing",
+      "notebooks": "VL Bayes'sche Entscheidungstheorie & Spam-Klassifikation (Bag-of-Words)",
+      "overview": "Naive Bayes wendet den Satz von Bayes zur Klassifikation an und trifft die 'naive' Annahme, dass alle Merkmale x_1, ..., x_n gegeben die Klasse C bedingt unabhängig voneinander sind. Zudem unterscheiden wir generative Modelle (modellieren P(x | C) und P(C)) von diskriminativen Modellen (lernen direkt P(C | x) oder Entscheidungsgrenzen).",
+      "steps": [
+        "Satz von Bayes: P(C | x) = P(x | C) * P(C) / P(x). Da der Nenner P(x) (Evidenz) für alle Klassen gleich ist, maximieren wir für MAP (Maximum A Posteriori) den Zähler P(C) * Π P(x_i | C).",
+        "Generativ vs. Diskriminativ: Naive Bayes und GaussianMixture sind generativ (lernen die Verteilung der Merkmale pro Klasse). Logistische Regression, Entscheidungsbäume und KNN sind diskriminativ.",
+        "Bag-of-Words (Spam-Klassifikation): Texte werden in ein Vokabular V überführt und als Vektor von Worthäufigkeiten dargestellt.",
+        "Null-Wahrscheinlichkeits-Problem: Kommt ein Testwort im Training in Klasse 'Spam' 0-mal vor, wird P(Wort | Spam) = 0 und das gesamte Produkt P(Spam) * Π P(x_i | Spam) kollabiert zu 0!",
+        "Lösung – Laplace / Add-1-Smoothing: Wir addieren 1 zum Zähler und k (Anzahl möglicher Merkmalsausprägungen bzw. Vokabulargröße |V|) zum Nenner."
+      ],
+      "formulas": "Satz von Bayes: P(C | x) = [ P(x | C) * P(C) ] / P(x)\nNaive Bayes MAP: C_pred = argmax_C [ P(C) * Π_{i=1..n} P(x_i | C) ]\nAdd-1-Smoothing: P(x_i | C) = ( Anzahl(x_i in Klasse C) + 1 ) / ( Gesamtanzahl in Klasse C + k )",
+      "traps": "Vergiss im Nenner des Add-1-Smoothings nicht das + k! Bei binären Merkmalen (Wort kommt vor: ja/nein) ist k = 2; bei einem Vokabular aus V Wörtern in Multinomial Naive Bayes ist k = |V|.",
+      "questions": [
+        {
+          "id": "q-51-1",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Warum heißt der Algorithmus 'Naive' Bayes?",
+              "options": [
+                "Weil er davon ausgeht, dass alle Merkmale gegeben die Zielklasse bedingt unabhängig voneinander sind.",
+                "Weil er ohne Trainingsdaten auskommt.",
+                "Weil er nur binäre Eingaben verarbeiten kann."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Warum gehört Naive Bayes zu den generativen Lernverfahren (im Gegensatz zur logistischen Regression)?",
+              "options": [
+                "Weil Naive Bayes die klassenbedingte Merkmalsverteilung P(x | C) und die Prior-Verteilung P(C) modelliert statt nur eine direkte Entscheidungsgrenze P(C | x) zu lernen.",
+                "Weil Naive Bayes ausschließlich Bilder generieren kann.",
+                "Weil Naive Bayes keine Wahrscheinlichkeiten berechnet."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Durch die bedingte Unabhängigkeitsannahme zerfällt P(x_1, ..., x_n | C) in Π P(x_i | C); als generatives Modell lernt Naive Bayes P(x | C) und P(C)."
+        },
+        {
+          "id": "q-51-2",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "In einem Spam-Datensatz gibt es 8 Spam-Mails. Das binäre Merkmal 'Wort_Gratis' (k = 2 Ausprägungen: ja/nein) taucht in diesen 8 Spam-Mails 0-mal auf. Berechne P(Wort_Gratis = ja | Spam) mit Add-1-Smoothing.",
+              "answer": 0.1,
+              "tolerance": 0.001,
+              "unit": ""
+            },
+            {
+              "prompt": "In einem Datensatz gibt es 20 normale Mails und 5 Spam-Mails (insgesamt 25 Mails). Wie groß ist die A-priori-Wahrscheinlichkeit P(Spam)?",
+              "answer": 0.2,
+              "tolerance": 0.001,
+              "unit": ""
+            }
+          ],
+          "explanation": "Add-1-Smoothing: (0 + 1) / (8 + 2) = 1/10 = 0.1. Prior P(Spam): 5 / 25 = 0.2."
+        },
+        {
+          "id": "q-51-3",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Was passiert ohne Laplace / Add-1-Smoothing, wenn eine neue E-Mail ein Wort enthält, das in den Spam-Trainingsdaten nie vorgekommen ist?",
+              "options": [
+                "Die gesamte Posterior-Wahrscheinlichkeit für Spam wird 0, egal wie viele andere typische Spam-Wörter in der Mail stehen.",
+                "Das Wort wird automatisch aus dem Vokabular gelöscht.",
+                "Die Prior-Wahrscheinlichkeit P(Spam) wird auf 1 gesetzt."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Warum darf der Nenner P(x) (Evidenz) im Satz von Bayes bei der Klassifikation weggelassen werden, wenn man nur die wahrscheinlichste Klasse sucht?",
+              "options": [
+                "Weil P(x) nicht von der Klasse C abhängt und für alle verglichenen Klassen identisch ist.",
+                "Weil P(x) immer gleich 0 ist.",
+                "Weil P(x) nur für Regression definiert ist."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Ein Faktor 0 macht das ganze Produkt 0; und da P(x) für alle Klassen gleich ist, genügt der Vergleich der Zähler P(C) * P(x | C)."
+        },
+        {
+          "id": "q-51-4",
+          "type": "cloze",
+          "variants": [
+            {
+              "prompt": "Im Satz von Bayes P(C | x) = P(x | C) * P(C) / P(x) nennt man P(C) die _____ und P(x | C) die _____.",
+              "blanks": [
+                [
+                  "Prior",
+                  "A-priori-Wahrscheinlichkeit",
+                  "Prior-Wahrscheinlichkeit"
+                ],
+                [
+                  "Likelihood"
+                ]
+              ]
+            },
+            {
+              "prompt": "Um Texte für Naive Bayes numerisch darzustellen, erstellt man ein Vokabular aller Wörter und zählt deren Häufigkeit pro Dokument. Dieses Verfahren heißt _____.",
+              "blanks": [
+                [
+                  "Bag-of-Words",
+                  "Bag of Words",
+                  "BoW"
+                ]
+              ]
+            }
+          ],
+          "explanation": "P(C) ist der Prior, P(x | C) die Likelihood; Bag-of-Words wandelt Texte in Worthäufigkeitsvektoren um."
+        }
+      ]
+    },
+    {
+      "id": "b5-2",
+      "dayLabel": "Sonntag, 06.12.",
+      "title": "5.2 Entscheidungsbäume (Entropie/Gini), K-Means-Clustering & PCA",
+      "notebooks": "kmeans_clustering.ipynb (clownfish.jpg, dorie.jpg), VL Bäume & Unüberwachtes Lernen",
+      "overview": "Hier treffen drei zentrale Konzepte aufeinander: Entscheidungsbäume (überwacht, achsenparallele Raumaufteilung mittels Informationsgewinn/Gini), K-Means (unüberwachtes Clustering um K Schwerpunkte) und PCA (unüberwachte Dimensionsreduktion auf Hauptkomponenten maximaler Varianz).",
+      "steps": [
+        "Entscheidungsbäume – 4 Kerneigenschaften: Greedy (wählt lokal besten Split), Top-Down (startet an der Wurzel), Rekursiv (teilt Teilmengen weiter auf), Space-Partitioning (achsenparallele Rechtecke/Hyperebenen).",
+        "Split-Kriterien bei Bäumen: Klassifikation nutzt Entropie / Informationsgewinn (Information Gain) oder Gini-Impurity (Ziel: möglichst reine Kindknoten mit Entropie → 0). Regression nutzt Varianzreduktion / MSE.",
+        "K-Means-Algorithmus: 1) K Zentroide initialisieren. 2) Jeden Punkt dem nächsten Zentroiden zuweisen. 3) Zentroide als Mittelwert ihrer Punkte neu berechnen. Wiederholen bis Konvergenz.",
+        "K-Means-Fallen (kmeans_clustering.ipynb): Mit init='random' und n_init=1 hängt das Ergebnis stark vom Startpunkt ab (lokale Optima -> unterschiedliche Farben bei dorie.jpg!). Optimales K wählt man mit der Ellenbogenmethode über kmeans.score(X) (= -SSE).",
+        "PCA (Hauptkomponentenanalyse): Findet orthogonale Achsen maximaler Varianz. Wichtig: Immer zuerst Modell auf Rohdaten testen! PCA eignet sich für Visualisierung (2D/3D) oder Beschleunigung bei z. B. 10.000 Features -> 100 Features – NICHT als Ersatz für Regularisierung!"
+      ],
+      "formulas": "Entropie: H(S) = - Σ p_i * log_2(p_i)   [reiner Knoten -> H = 0; 50/50 -> H = 1 Bit]\nK-Means Kosten (SSE): J = Σ ||x^(i) - μ_{c^(i)}||²   |   sklearn: kmeans.score(X) = -SSE\nBildkompression: compressed_pixels = kmeans.cluster_centers_[labels]",
+      "traps": "1) Unbegrenzt tiefe Entscheidungsbäume overfitten stark (jedes Trainingsbeispiel bekommt ein eigenes Blatt -> 100 % Train-Accuracy). Gegenmittel: max_depth, min_samples_split, min_samples_leaf.\n2) PCA ist unüberwacht (ignoriert Labels y) und muss (wie StandardScaler) ausschließlich auf X_train gefittet werden!",
+      "questions": [
+        {
+          "id": "q-52-1",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Welche vier Begriffe beschreiben laut Vorlesung die Funktionsweise des Entscheidungsbaum-Lernalgorithmus?",
+              "options": [
+                "Greedy, Top-Down, Rekursiv, Space-Partitioning",
+                "Bottom-Up, Global Optimal, Linear, Konvex",
+                "Parametrisch, Stochastisch, Unüberwacht, Kernel-basiert"
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Wie verhindert man bei einem einzelnen Entscheidungsbaum starkes Overfitting?",
+              "options": [
+                "Durch Begrenzung der Baumtiefe (max_depth) oder Mindestanzahl an Samples pro Blatt (min_samples_leaf).",
+                "Indem man den Baum so tief wachsen lässt, bis jedes Blatt nur noch 1 Trainingsbeispiel enthält.",
+                "Indem man StandardScaler auf alle Features anwendet."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Entscheidungsbäume arbeiten Top-Down, Greedy, Rekursiv und achsenparallel (Space-Partitioning); max_depth verhindert Overfitting."
+        },
+        {
+          "id": "q-52-6",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "In einem Knoten eines binären Entscheidungsbaums liegen 4 Beispiele der Klasse A und 4 Beispiele der Klasse B (50/50-Verteilung). Wie hoch ist die Entropie H(S) in Bit?",
+              "answer": 1,
+              "tolerance": 0.001,
+              "unit": "Bit"
+            },
+            {
+              "prompt": "Nach einem perfekten Split enthält ein Blattknoten 12 Beispiele der Klasse A und 0 Beispiele der Klasse B. Wie groß ist die Entropie H(S) dieses reinen Knotens?",
+              "answer": 0,
+              "tolerance": 0.001,
+              "unit": "Bit"
+            }
+          ],
+          "explanation": "Bei 50/50 ist H = -(0.5*log2(0.5) + 0.5*log2(0.5)) = 1 Bit (maximale Unreinheit); ein reiner Knoten hat Entropie 0 Bit."
+        },
+        {
+          "id": "q-52-2",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "In kmeans_clustering.ipynb führst du K-Means mit init='random' und n_init=1 mehrfach mit verschiedenen random_state-Werten auf dorie.jpg aus. Was beobachtest du und warum?",
+              "options": [
+                "Die komprimierten Bilder sehen unterschiedlich aus, weil K-Means eine nicht-konvexe Kostenfunktion minimiert und je nach Initialisierung in verschiedenen lokalen Optima landet.",
+                "Alle Durchläufe liefern auf das Bit identische Bilder.",
+                "K-Means divergiert und liefert nur schwarze Pixel."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Aus welchen zwei Schritten besteht jede Iteration des K-Means-Algorithmus nach der Initialisierung?",
+              "options": [
+                "1) Jeden Punkt dem nächstgelegenen Zentroiden zuweisen (Cluster Assignment) und 2) jeden Zentroiden auf den Mittelwert seiner zugewiesenen Punkte verschieben (Move Centroid).",
+                "1) Gradienten berechnen und 2) Sigmoid anwenden.",
+                "1) Kovarianzmatrix invertieren und 2) Eigenwerte löschen."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "K-Means wechselt zwischen Cluster-Zuweisung und Zentroid-Neuberechnung und konvergiert zu einem lokalen Optimum."
+        },
+        {
+          "id": "q-52-3",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Welche Aussage zur Hauptkomponentenanalyse (PCA) ist richtig?",
+              "options": [
+                "Man sollte PCA immer statt L2-Regularisierung gegen Overfitting verwenden.",
+                "Man sollte zuerst das Modell auf den Rohdaten testen und PCA nur gezielt einsetzen (z. B. zur Visualisierung oder Rechenzeit-Beschleunigung) – stets nur auf X_train gefittet.",
+                "PCA berücksichtigt beim Finden der Achsen die Ziel-Labels y."
+              ],
+              "answer": 1
+            },
+            {
+              "prompt": "Nach welchem Kriterium wählt die PCA die erste Hauptkomponente (PC1)?",
+              "options": [
+                "Als die Richtung im Merkmalsraum, entlang der die projizierten Daten die maximale Varianz besitzen.",
+                "Als die Richtung mit der geringsten Varianz.",
+                "Als die Richtung, die die Zielvariable y exakt vorhersagt."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "PCA projiziert unüberwacht auf orthogonale Achsen maximaler Varianz und ersetzt keine Regularisierung."
+        },
+        {
+          "id": "q-52-4",
+          "type": "cloze",
+          "variants": [
+            {
+              "prompt": "Bei der Bildkompression mit K-Means weist man jedem Pixel zunächst seinen Clusterindex labels = kmeans.fit_predict(pixels) zu und ersetzt ihn anschließend durch die RGB-Farbe seines Schwerpunkts aus dem Attribut _____.",
+              "blanks": [
+                [
+                  "cluster_centers_",
+                  "kmeans.cluster_centers_"
+                ]
+              ]
+            },
+            {
+              "prompt": "Um bei K-Means einen sinnvollen Wert für die Clusteranzahl K zu wählen, plottet man die Kosten (SSE) über verschiedene K und sucht nach einem Knick. Dieses Verfahren heißt _____.",
+              "blanks": [
+                [
+                  "Ellenbogenmethode",
+                  "Elbow-Methode",
+                  "Elbow Method",
+                  "Ellenbogen-Methode"
+                ]
+              ]
+            }
+          ],
+          "explanation": "kmeans.cluster_centers_[labels] rekonstruiert die Farben; die Ellenbogenmethode hilft bei der Wahl von K."
+        },
+        {
+          "id": "q-52-5",
+          "type": "code",
+          "prompt": "Python-Aufgabe (kmeans_clustering.ipynb):\nErstelle KMeans mit 16 Clustern (init='random', n_init=1, max_iter=30, random_state=42), bestimme die Cluster-Labels für pixels und rekonstruiere compressed_pixels.",
+          "hint": "Erst kmeans.fit_predict(pixels), dann kmeans.cluster_centers_[labels].",
+          "starterCode": "from sklearn.cluster import KMeans\n\nkmeans = KMeans(n_clusters=16, init='random', n_init=1, max_iter=30, random_state=42)\nlabels = ...\ncompressed_pixels = ...\n",
+          "solution": "from sklearn.cluster import KMeans\n\nkmeans = KMeans(n_clusters=16, init='random', n_init=1, max_iter=30, random_state=42)\nlabels = kmeans.fit_predict(pixels)\ncompressed_pixels = kmeans.cluster_centers_[labels]",
+          "checks": [
+            {
+              "label": "Pixel mit kmeans.fit_predict(pixels) Clustern zuweisen",
+              "pattern": "kmeans\\.fit_predict\\s*\\(\\s*pixels\\s*\\)"
+            },
+            {
+              "label": "Farben über kmeans.cluster_centers_[labels] rekonstruieren",
+              "pattern": "kmeans\\.cluster_centers_\\s*\\[\\s*labels\\s*\\]"
+            }
+          ],
+          "explanation": "So wird in kmeans_clustering.ipynb jedes Bild auf 16 Cluster-Farben reduziert."
+        }
+      ]
+    },
+    {
+      "id": "b5-3",
+      "dayLabel": "Sonntag, 06.12.",
+      "title": "5.3 Neuronale Netze (CNNs, Dropout), Transfer Learning & Reinforcement Learning (MDP)",
+      "notebooks": "mnist.ipynb, transferlearning.ipynb, VL Neuronale Netze, Computer Vision & Reinforcement Learning",
+      "overview": "Neuronale Netze verketten lineare Transformationen (z = Wx + b) mit nichtlinearen Aktivierungsfunktionen (ReLU, Sigmoid, Softmax). Faltungsnetze (CNNs) nutzen geteilte Filterkerne für Bilder; Transfer Learning überträgt gelernte Bildmerkmale großer Modelle (EfficientNetB0) auf eigene Datensätze. Im Reinforcement Learning lernt ein Agent durch Belohnungen in einem Markov Decision Process (MDP).",
+      "steps": [
+        "Parameteranzahl eines Dense-Layers: (Anzahl Eingänge * Anzahl Neuronen) + Anzahl Neuronen (ein Bias pro Neuron).",
+        "Aktivierungsfunktionen & Dropout: ReLU(z) = max(0, z) vermeidet das Vanishing-Gradient-Problem flacher Sigmoid-Ränder. Dropout setzt während des Trainings zufällig Neuronen auf 0 (verhindert Overfitting!).",
+        "CNNs (Convolutional Neural Networks): Faltungsfilter (Kernel) gleiten über das Bild und erkennen lokale Muster (Kanten, Texturen) mit deutlich weniger Parametern als vollvernetzte Dense-Layer (Parameter Sharing).",
+        "Transfer Learning (transferlearning.ipynb): Frühere Layer im Backbone (Kanten, einfache Formen) einfrieren (Freeze, base_model.trainable = False) und nur den neuen Klassifikations-Head trainieren. Optionales Fine-Tuning danach mit sehr kleiner Lernrate.",
+        "Reinforcement Learning (MDP): Zustand s, Aktion a, Übergangswahrscheinlichkeit P(s'|s,a), Belohnung R und Diskontierungsfaktor γ ∈ [0, 1). Bellman-Gleichung / Value Iteration berechnet den langfristigen Wert V*(s) eines Zustands."
+      ],
+      "formulas": "Parameter Dense-Layer = (n_in * n_out) + n_out\nMNIST-Skalierung: x_train = x_train / 255.0   |   Klassenindex: tf.argmax(y_pred, axis=1)\nBellman-Optimalitätsgleichung: V*(s) = max_a [ R(s, a) + γ * Σ_{s'} P(s' | s, a) * V*(s') ]",
+      "traps": "1) Ohne Nichtlinearität (ReLU/Sigmoid) kollabiert ein tiefes neuronales Netz mit 10 Schichten mathematisch zu einer einzigen linearen Schicht!\n2) Beim Fine-Tuning eines vortrainierten Backbones darf die Lernrate nicht zu groß sein, sonst zerstören die großen Gradienten die wertvollen vortrainierten Filter.\n3) Dropout ist NUR während des Trainings aktiv – bei der Evaluation/Vorhersage sind alle Neuronen aktiv!",
+      "questions": [
+        {
+          "id": "q-53-1",
+          "type": "calc",
+          "variants": [
+            {
+              "prompt": "Ein 28x28 Graustufenbild aus MNIST (784 Eingabewerte) wird in einen Dense-Layer mit 128 Neuronen eingespeist (inklusive Bias-Term pro Neuron). Wie viele trainierbare Parameter besitzt dieser erste Layer?",
+              "answer": 100480,
+              "tolerance": 0,
+              "unit": "Parameter"
+            },
+            {
+              "prompt": "Ein Dense-Layer erhält 64 Eingabewerte und besitzt 10 Ausgabe-Neuronen (jeweils mit einem Bias-Term). Wie viele trainierbare Parameter hat dieser Layer?",
+              "answer": 650,
+              "tolerance": 0,
+              "unit": "Parameter"
+            }
+          ],
+          "explanation": "Parameter = (n_in * n_out) + n_out. Bei 784->128: 784*128 + 128 = 100.480. Bei 64->10: 64*10 + 10 = 650."
+        },
+        {
+          "id": "q-53-2",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Was geschieht, wenn du alle Gewichte eines neuronalen Netzes mit 0 initialisierst?",
+              "options": [
+                "Alle Neuronen einer Schicht berechnen denselben Wert und erhalten im Backpropagation-Schritt denselben Gradienten – die Symmetrie wird nie gebrochen.",
+                "Das Netz lernt doppelt so schnell wie bei Zufallsinitialisierung.",
+                "ReLU verwandelt alle Nullen automatisch in Zufallszahlen."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Warum braucht ein mehrschichtiges neuronales Netz zwingend nichtlineare Aktivierungsfunktionen (wie ReLU oder Sigmoid) zwischen den Schichten?",
+              "options": [
+                "Weil eine Verkettung rein linearer Transformationen W_2(W_1 x + b_1) + b_2 mathematisch wieder nur eine einzige lineare Abbildung ergibt.",
+                "Weil TensorFlow ohne ReLU keine Matrizen multiplizieren kann.",
+                "Damit alle Ausgaben größer als 100 sind."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Zufallsinitialisierung bricht die Symmetrie; nichtlineare Aktivierungen ermöglichen erst das Lernen komplexer nichtlinearer Funktionen."
+        },
+        {
+          "id": "q-53-6",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Wie wirkt Dropout als Regularisierungstechnik in einem neuronalen Netz?",
+              "options": [
+                "Während des Trainings wird jedes Neuron pro Schritt mit Wahrscheinlichkeit p zufällig deaktiviert (auf 0 gesetzt), sodass sich das Netz nicht auf einzelne Neuronen verlässt.",
+                "Dropout löscht dauerhaft 50 % der Testdaten.",
+                "Dropout setzt die Lernrate auf 0."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Welchen entscheidenden Vorteil haben Convolutional Neural Networks (CNNs) bei Bildern gegenüber reinen Dense-Layern?",
+              "options": [
+                "Durch kleine Faltungsfilter (Parameter Sharing) und lokale Rezeptive Felder benötigen CNNs drastisch weniger Parameter und erkennen Muster unabhängig von ihrer Position im Bild.",
+                "CNNs benötigen keine Aktivierungsfunktionen.",
+                "CNNs funktionieren nur für eindimensionale Tabellendaten."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Dropout verhindert Co-Adaptation der Neuronen (Overfitting); CNNs nutzen lokale Faltungskerne mit Parameter Sharing."
+        },
+        {
+          "id": "q-53-3",
+          "type": "mc",
+          "variants": [
+            {
+              "prompt": "Warum friert man beim Transfer Learning (transferlearning.ipynb mit EfficientNetB0) die frühen Schichten des Backbones ein?",
+              "options": [
+                "Weil frühe Schichten allgemeine Merkmale wie Kanten und einfache Formen erkennen, die für fast alle Bildaufgaben gültig sind, und auf kleinen Datensätzen nicht überschrieben werden sollen.",
+                "Weil TensorFlow maximal 3 Schichten gleichzeitig trainieren kann.",
+                "Damit das Modell keine Softmax-Ausgabe mehr benötigt."
+              ],
+              "answer": 0
+            },
+            {
+              "prompt": "Worauf muss man beim anschließenden Fine-Tuning (Auftauen tieferer Backbone-Schichten) unbedingt achten?",
+              "options": [
+                "Eine sehr kleine Lernrate wählen, damit die großen Gradienten des neuen Heads die bereits gut vortrainierten Gewichte nicht zerstören.",
+                "Eine extrem große Lernrate (z. B. α = 10) wählen.",
+                "Alle Trainingsbilder auf 0 setzen."
+              ],
+              "answer": 0
+            }
+          ],
+          "explanation": "Eingefrorene frühe Layer bewahren universelle Bildmerkmale; beim Fine-Tuning schützt eine kleine Lernrate die vortrainierten Gewichte."
+        },
+        {
+          "id": "q-53-4",
+          "type": "cloze",
+          "variants": [
+            {
+              "prompt": "Im Reinforcement Learning steuert der Diskontierungsfaktor _____ ∈ [0, 1), wie stark zukünftige Belohnungen im Vergleich zu sofortigen Belohnungen gewichtet werden.",
+              "blanks": [
+                [
+                  "gamma",
+                  "γ",
+                  "Discount-Faktor"
+                ]
+              ]
+            },
+            {
+              "prompt": "Im Reinforcement Learning interagiert ein _____ mit seiner Umgebung, wählt in einem Zustand s eine Aktion a aus und erhält dafür eine _____ R.",
+              "blanks": [
+                [
+                  "Agent"
+                ],
+                [
+                  "Belohnung",
+                  "Reward"
+                ]
+              ]
+            }
+          ],
+          "explanation": "Im MDP wählt der Agent Aktionen a, erhält Belohnungen R und diskontiert zukünftige Werte mit γ."
+        },
+        {
+          "id": "q-53-5",
+          "type": "code",
+          "prompt": "Python-Aufgabe (mnist.ipynb & transferlearning.ipynb):\nNormiere x_train und x_test auf [0, 1] (Division durch 255.0) und wandle die Softmax-Vorhersagen y_pred mit tf.argmax entlang axis=1 in Klassenindizes um.",
+          "hint": "Pixelwerte liegen in [0, 255] -> durch 255.0 teilen. Für die wahrscheinlichste Klasse tf.argmax(y_pred, axis=1) nutzen.",
+          "starterCode": "import tensorflow as tf\n\nx_train = x_train / ...\nx_test = x_test / ...\n\ny_pred = model.predict(test_ds)\ny_pred_classes = ...\n",
+          "solution": "import tensorflow as tf\n\nx_train = x_train / 255.0\nx_test = x_test / 255.0\n\ny_pred = model.predict(test_ds)\ny_pred_classes = tf.argmax(y_pred, axis=1)",
+          "checks": [
+            {
+              "label": "x_train durch 255 (oder 255.0) normieren",
+              "pattern": "x_train\\s*(=\\s*x_train)?\\s*/\\s*255(\\.0)?"
+            },
+            {
+              "label": "x_test durch 255 (oder 255.0) normieren",
+              "pattern": "x_test\\s*(=\\s*x_test)?\\s*/\\s*255(\\.0)?"
+            },
+            {
+              "label": "Klassenindex mit tf.argmax(y_pred, axis=1) bestimmen",
+              "pattern": "(tf|np)\\.argmax\\s*\\(\\s*y_pred\\s*,\\s*axis\\s*=\\s*1\\s*\\)"
+            }
+          ],
+          "explanation": "Genau diese beiden Schritte tauchen sowohl in mnist.ipynb als auch in transferlearning.ipynb auf."
+        }
+      ]
+    }
+  ]
+};
+
+    const ALL_QUESTIONS = [];
+    const QUESTION_MAP = {};
+    const BLOCK_MAP = {};
+
+    APP_DATA.blocks.forEach((blk) => {
+      BLOCK_MAP[blk.id] = blk;
+      blk.questions.forEach((q) => {
+        const enriched = Object.assign({}, q, {
+          blockId: blk.id,
+          blockTitle: blk.title,
+          dayLabel: blk.dayLabel
+        });
+        ALL_QUESTIONS.push(enriched);
+        QUESTION_MAP[q.id] = enriched;
+      });
+    });
+
+    const STORAGE_KEY = "gml_testat_trainer_v6_50pct";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            view: parsed.view || "plan",
+            activeBlockId: parsed.activeBlockId || "b1-1",
+            progress: parsed.progress || {},
+            codeDrafts: parsed.codeDrafts || {},
+            hintsOpened: parsed.hintsOpened || {},
+            solutionsOpened: parsed.solutionsOpened || {},
+            smartScope: parsed.smartScope || "seen",
+            practiceMode: parsed.practiceMode || "mixed",
+            selectedTopicId: parsed.selectedTopicId || "",
+            allIndex: typeof parsed.allIndex === "number" ? parsed.allIndex : 0
+          };
+        }
+      } catch (e) {}
+      return {
+        view: "plan",
+        activeBlockId: "b1-1",
+        progress: {},
+        codeDrafts: {},
+        hintsOpened: {},
+        solutionsOpened: {},
+        smartScope: "seen",
+        practiceMode: "mixed",
+        selectedTopicId: "",
+        allIndex: 0
+      };
+    }
+
+    let state = loadState();
+    let sessionFeedback = {};
+    let activeVariantChoice = {};
+    let currentSmartQId = null;
+    let currentGapQId = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getQProgress(qid) {
+      if (!state.progress[qid]) {
+        state.progress[qid] = {
+          attempted: false,
+          solved: false,
+          partial: false,
+          lastScore: 0,
+          streak: 0,
+          dueAt: 0,
+          inGap: false,
+          gapStreak: 0,
+          note: ""
+        };
+      }
+      return state.progress[qid];
+    }
+
+    function getVariant(q) {
+      if (!q.variants || !q.variants.length) return q;
+      if (typeof activeVariantChoice[q.id] !== "number" || activeVariantChoice[q.id] >= q.variants.length) {
+        activeVariantChoice[q.id] = Math.floor(Math.random() * q.variants.length);
+      }
+      const v = q.variants[activeVariantChoice[q.id]];
+      return Object.assign({}, q, v, {
+        variantIndex: activeVariantChoice[q.id],
+        variantCount: q.variants.length
+      });
+    }
+
+    function rollRandomVariant(qid) {
+      const q = QUESTION_MAP[qid];
+      if (!q || !q.variants || q.variants.length <= 1) return;
+      activeVariantChoice[qid] = Math.floor(Math.random() * q.variants.length);
+    }
+
+    function resetQuestionState(qid) {
+      if (!qid || !QUESTION_MAP[qid]) return;
+      delete sessionFeedback[qid];
+      delete state.codeDrafts[qid];
+      delete state.hintsOpened[qid];
+      delete state.solutionsOpened[qid];
+      rollRandomVariant(qid);
+      saveState();
+    }
+
+    function isBlockComplete(blockId) {
+      const blk = BLOCK_MAP[blockId];
+      if (!blk || !blk.questions.length) return false;
+      return blk.questions.every((q) => getQProgress(q.id).attempted);
+    }
+
+    function getBlockCompletionCount(blockId) {
+      const blk = BLOCK_MAP[blockId];
+      if (!blk) return { done: 0, total: 0 };
+      const done = blk.questions.filter((q) => getQProgress(q.id).attempted).length;
+      return { done, total: blk.questions.length };
+    }
+
+    function getUnlockedBlocks() {
+      return APP_DATA.blocks.filter((b) => isBlockComplete(b.id));
+    }
+
+    function recordAnswer(qid, scoreRatio) {
+      const ratio = typeof scoreRatio === "boolean" ? (scoreRatio ? 1 : 0) : Math.max(0, Math.min(1, scoreRatio));
+      const isFullCorrect = ratio >= 0.999;
+      const isPartial = ratio > 0 && !isFullCorrect;
+
+      const p = getQProgress(qid);
+      const usedHint = !!state.hintsOpened[qid];
+      const now = Date.now();
+      const wasBlockCompleteBefore = isBlockComplete(QUESTION_MAP[qid].blockId);
+
+      p.attempted = true;
+      p.lastScore = ratio;
+
+      if (isFullCorrect) {
+        p.solved = true;
+        p.partial = false;
+        p.streak = (p.streak || 0) + 1;
+
+        let delayMs = 30 * 60 * 1000;
+        if (p.streak === 1 && usedHint) {
+          delayMs = 15 * 60 * 1000;
+        } else if (p.streak === 2) {
+          delayMs = 2 * 60 * 60 * 1000;
+        } else if (p.streak === 3) {
+          delayMs = 12 * 60 * 60 * 1000;
+        } else if (p.streak >= 4) {
+          delayMs = 48 * 60 * 60 * 1000;
+        }
+        p.dueAt = now + delayMs;
+
+        if (p.inGap) {
+          p.gapStreak = (p.gapStreak || 0) + 1;
+          if (p.gapStreak >= 2 && !usedHint) {
+            p.inGap = false;
+            p.gapStreak = 0;
+            showToast("Lücke gemeistert und aus der Lückenliste entfernt!");
+          }
+        }
+      } else if (isPartial) {
+        p.solved = false;
+        p.partial = true;
+        p.streak = Math.max(0, (p.streak || 0) - 0.5);
+        p.dueAt = now + Math.round((10 + 15 * ratio) * 60 * 1000);
+        p.inGap = true;
+        p.gapStreak = 0;
+      } else {
+        p.solved = false;
+        p.partial = false;
+        p.streak = 0;
+        p.dueAt = now + 10 * 60 * 1000;
+        p.inGap = true;
+        p.gapStreak = 0;
+      }
+
+      if (!wasBlockCompleteBefore && isBlockComplete(QUESTION_MAP[qid].blockId)) {
+        showToast("Thema abgeschlossen & für 'Themenweise' freigeschaltet!");
+      }
+
+      saveState();
+      updateBadges();
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function ensureValidSelectedTopic() {
+      const unlocked = getUnlockedBlocks();
+      if (!unlocked.length) {
+        state.selectedTopicId = "";
+        return null;
+      }
+      if (!unlocked.some((b) => b.id === state.selectedTopicId)) {
+        state.selectedTopicId = unlocked[0].id;
+      }
+      return state.selectedTopicId;
+    }
+
+    function getFilteredPool() {
+      if (state.practiceMode === "topic") {
+        const tid = ensureValidSelectedTopic();
+        if (!tid) return [];
+        return ALL_QUESTIONS.filter((q) => q.blockId === tid);
+      }
+      return ALL_QUESTIONS.slice();
+    }
+
+    function getSmartCandidates(ignoreTime) {
+      const now = Date.now();
+      const basePool = getFilteredPool();
+      let pool = basePool.filter((q) => {
+        const p = getQProgress(q.id);
+        if (state.practiceMode === "mixed" && state.smartScope === "seen" && !p.attempted) return false;
+        return true;
+      });
+      if (!ignoreTime) {
+        const due = pool.filter((q) => getQProgress(q.id).dueAt <= now);
+        if (due.length > 0) return due;
+      }
+      return pool;
+    }
+
+    function getGapQuestions() {
+      return ALL_QUESTIONS.filter((q) => getQProgress(q.id).inGap);
+    }
+
+    function updateBadges() {
+      document.getElementById("badge-smart").textContent = String(getSmartCandidates(false).length);
+      document.getElementById("badge-all").textContent = String(ALL_QUESTIONS.length);
+      document.getElementById("badge-gaps").textContent = String(getGapQuestions().length);
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-view") === state.view);
+      });
+    }
+
+    function render() {
+      updateBadges();
+      const root = document.getElementById("app-root");
+      if (state.view === "plan") root.innerHTML = renderPlanView();
+      else if (state.view === "lesson") root.innerHTML = renderLessonView(state.activeBlockId);
+      else if (state.view === "smart") root.innerHTML = renderSmartView();
+      else if (state.view === "all") root.innerHTML = renderAllView();
+      else if (state.view === "gaps") root.innerHTML = renderGapsView();
+    }
+
+    function renderModeSelector(contextLabel) {
+      const unlocked = getUnlockedBlocks();
+      const isTopic = state.practiceMode === "topic";
+      if (isTopic) ensureValidSelectedTopic();
+
+      let topicArea = "";
+      if (isTopic) {
+        if (!unlocked.length) {
+          topicArea = `
+            <div class="trap-box" style="margin-top:12px;">
+              <strong>Noch kein Thema freigeschaltet:</strong> Bearbeite zuerst mindestens ein Thema auf der <strong>Startseite (Lernplan)</strong> einmal komplett durch (alle Aufgaben des Blocks mindestens einmal beantworten). Danach wird es hier automatisch freigeschaltet!
+            </div>
+          `;
+        } else {
+          const pills = APP_DATA.blocks.map((b) => {
+            const ok = isBlockComplete(b.id);
+            const active = ok && state.selectedTopicId === b.id;
+            if (!ok) {
+              return `<button class="topic-pill locked" type="button" disabled title="Erst auf der Startseite komplett durcharbeiten">🔒 ${esc(b.title.split(" ")[0])}</button>`;
+            }
+            return `<button class="topic-pill ${active ? "active" : ""}" data-action="select-topic" data-block="${esc(b.id)}" type="button">✓ ${esc(b.title)}</button>`;
+          }).join("");
+          topicArea = `
+            <div style="margin-top:10px; font-size:0.84rem; color:var(--text-muted);">
+              Freigeschaltete Themen (${unlocked.length} von ${APP_DATA.blocks.length} – gesperrte Themen werden auf der Startseite freigeschaltet):
+            </div>
+            <div class="topic-pills">${pills}</div>
+          `;
+        }
+      }
+
+      return `
+        <div style="background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:10px; padding:12px 14px; margin-bottom:14px;">
+          <div class="filter-bar" style="margin-bottom:0;">
+            <span style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">Modus (${esc(contextLabel)}):</span>
+            <button class="btn btn-sm ${!isTopic ? "btn-primary" : ""}" data-action="set-mode" data-mode="mixed" type="button">Gemischt / Zufällig</button>
+            <button class="btn btn-sm ${isTopic ? "btn-primary" : ""}" data-action="set-mode" data-mode="topic" type="button">Themenweise (mit Freischaltung: ${unlocked.length}/${APP_DATA.blocks.length})</button>
+          </div>
+          ${topicArea}
+        </div>
+      `;
+    }
+
+    function renderPlanView() {
+      const totalQ = ALL_QUESTIONS.length;
+      const attemptedQ = ALL_QUESTIONS.filter((q) => getQProgress(q.id).attempted).length;
+      const totalBlocks = APP_DATA.blocks.length;
+      const doneBlocks = APP_DATA.blocks.filter((b) => isBlockComplete(b.id)).length;
+      const gapsCount = getGapQuestions().length;
+      const pct = totalQ ? Math.round((attemptedQ / totalQ) * 100) : 0;
+
+      let daysHtml = APP_DATA.days.map((day) => {
+        if (day.isReviewDay) {
+          return `
+            <div class="day-card">
+              <div class="day-header">
+                <h3 class="day-title">${esc(day.title)}</h3>
+                <span class="day-split-tag">${esc(day.splitInfo)}</span>
+              </div>
+              <p style="margin:0 0 12px 0; font-size:0.93rem; color:var(--text-muted);">
+                Am Tag vor dem Testat keine neuen Themen mehr anfangen – nutze den Tag für gezielte Wiederholung deiner Lücken und den gemischten Durchlauf:
+              </p>
+              <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <button class="btn btn-primary" data-action="nav" data-view="smart" type="button">Smarte Wiederholung starten</button>
+                <button class="btn btn-warning" data-action="nav" data-view="gaps" type="button">Lückenliste abarbeiten (${gapsCount})</button>
+                <button class="btn" data-action="nav" data-view="all" type="button">Alle ${totalQ} Aufgabenblöcke durchlaufen</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const todosHtml = day.blockIds.map((bid) => {
+          const blk = BLOCK_MAP[bid];
+          const comp = isBlockComplete(bid);
+          const counts = getBlockCompletionCount(bid);
+          return `
+            <button class="todo-item ${comp ? "completed" : ""}" data-action="open-block" data-block="${esc(bid)}" type="button">
+              <div class="todo-left">
+                <span class="check-circle">${comp ? "✓" : ""}</span>
+                <div>
+                  <div class="todo-name">${esc(blk.title)}</div>
+                  <div class="todo-meta">Notebooks / VL: ${esc(blk.notebooks)} · ${comp ? "Freigeschaltet für 'Themenweise'" : "Durcharbeiten schaltet 'Themenweise' frei"}</div>
+                </div>
+              </div>
+              <div class="todo-right">
+                <span class="mini-progress">${counts.done} / ${counts.total} Aufgaben</span>
+                <span class="btn btn-sm ${comp ? "" : "btn-primary"}">${comp ? "Wiederholen" : "Lernen →"}</span>
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="day-card">
+            <div class="day-header">
+              <h3 class="day-title">${esc(day.title)}</h3>
+              <span class="day-split-tag">${esc(day.splitInfo)}</span>
+            </div>
+            <div class="todo-list">${todosHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0; font-size:1.25rem;">Dein Testat- &amp; Klausur-Lernplan (~50 % Stofftiefe + Aufgabenvarianten)</h2>
+              <p style="margin:4px 0 0 0; font-size:0.9rem; color:var(--text-muted);">
+                Klicke auf ein Thema, um die interaktive Lernseite zu öffnen. Sobald alle Aufgabenblöcke eines Themas einmal bearbeitet sind, hakt es sich ab und wird für <strong>„Themenweise“</strong> freigeschaltet.
+              </p>
+            </div>
+            <button class="btn btn-sm" data-action="reset-all" type="button">Fortschritt zurücksetzen</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">Aufgabenblöcke bearbeitet</div>
+              <div class="stat-val">${attemptedQ} / ${totalQ} (${pct}%)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Themen freigeschaltet</div>
+              <div class="stat-val">${doneBlocks} / ${totalBlocks}</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Offene Lücken</div>
+              <div class="stat-val" style="color:${gapsCount > 0 ? "var(--danger)" : "var(--success)"};">${gapsCount}</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Fällig in Smarter Abfrage</div>
+              <div class="stat-val">${getSmartCandidates(false).length}</div>
+            </div>
+          </div>
+
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill ${pct === 100 ? "done" : ""}" style="width:${pct}%;"></div>
+          </div>
+        </div>
+
+        ${daysHtml}
+
+        <div class="card">
+          <h3 style="margin:0 0 8px 0; font-size:1.08rem;">Anschlussplan nach dem Testat: 09.12. bis 15.01. (Klausur-Puffer)</h3>
+          <ul style="margin:0; padding-left:20px; font-size:0.92rem; color:var(--text-muted);">
+            <li><strong>09.12. – 12.12. (Testat-Nachbereitung):</strong> Alle Themen und Fragestellungen, die im Testat unsicher waren, direkt als Lücken markieren und im Trainer wiederholen.</li>
+            <li><strong>13.12. – 05.01. (Klausurtiefe &amp; Formelsicherheit):</strong> Alle 13 Themenblöcke inkl. Formeln (Gradienten, Normalengleichung, Naive Bayes, Entropie/Informationsgewinn, Bellman-Gleichung, PCA, Ensembles) im Modus <em>„Alle Aufgaben“</em> und <em>„Smarte Wiederholung“</em> durchlaufen.</li>
+            <li><strong>06.01. – 15.01. (Puffer &amp; Generalprobe):</strong> Lückenliste komplett auf 0 bringen, Zufallsvarianten ohne Hinweise rechnen und ruhige Pufferzeit für deine weiteren 2–3 Klausuren halten.</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderLessonView(blockId) {
+      const blk = BLOCK_MAP[blockId] || APP_DATA.blocks[0];
+      const counts = getBlockCompletionCount(blk.id);
+      const comp = isBlockComplete(blk.id);
+
+      const stepsHtml = blk.steps.map((s) => `<li>${esc(s)}</li>`).join("");
+      const questionsHtml = blk.questions.map((q, idx) => renderQuestionCard(q, `Aufgabe ${idx + 1} von ${blk.questions.length}`)).join("");
+
+      const idxInList = APP_DATA.blocks.findIndex((b) => b.id === blk.id);
+      const nextBlk = idxInList >= 0 && idxInList + 1 < APP_DATA.blocks.length ? APP_DATA.blocks[idxInList + 1] : null;
+
+      return `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+          <button class="btn" data-action="nav" data-view="plan" type="button">← Zurück zur Startseite (Lernplan)</button>
+          <span class="mini-progress">${counts.done} / ${counts.total} Aufgaben bearbeitet ${comp ? "· Thema abgeschlossen ✓" : ""}</span>
+        </div>
+
+        <div class="card">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--primary); text-transform:uppercase;">${esc(blk.dayLabel)}</div>
+          <h2 style="margin:4px 0 6px 0; font-size:1.3rem;">${esc(blk.title)}</h2>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;"><strong>Bezug zu Vorlesung &amp; Notebooks:</strong> ${esc(blk.notebooks)}</div>
+
+          <div class="theory-grid">
+            <div class="theory-section">
+              <h4>1. Grobbild &amp; Einordnung</h4>
+              <p>${esc(blk.overview)}</p>
+            </div>
+            <div class="theory-section">
+              <h4>2. Schritt-für-Schritt-Ablauf &amp; Kernregeln</h4>
+              <ul>${stepsHtml}</ul>
+            </div>
+            <div class="theory-section">
+              <h4>3. Wichtige Formeln &amp; Code-Patterns</h4>
+              <div class="formula-box">${esc(blk.formulas)}</div>
+            </div>
+            <div class="trap-box">
+              <strong>Prüfungs- &amp; Praxis-Fallen:</strong> ${esc(blk.traps)}
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin:20px 0 12px 0; font-size:1.12rem;">Interaktive Aufgaben zum Thema (zufällige Varianten aktiv)</h3>
+        ${questionsHtml}
+
+        <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+          <button class="btn" data-action="nav" data-view="plan" type="button">← Zurück zur Startseite</button>
+          ${nextBlk ? `<button class="btn btn-primary" data-action="open-block" data-block="${esc(nextBlk.id)}" type="button">Nächstes Thema: ${esc(nextBlk.title)} →</button>` : `<button class="btn btn-success" data-action="nav" data-view="smart" type="button">Alle Themen durch! Weiter zur Smarten Wiederholung →</button>`}
+        </div>
+      `;
+    }
+
+    function renderSmartView() {
+      const modeHtml = renderModeSelector("Smarte Wiederholung");
+      const dueList = getSmartCandidates(false);
+      const anyPool = getSmartCandidates(true);
+
+      if (anyPool.length === 0) {
+        return `
+          <div class="card">
+            <h2 style="margin:0 0 8px 0;">Smarte Wiederholung</h2>
+            ${modeHtml}
+            <p style="color:var(--text-muted); margin-bottom:14px;">
+              ${state.practiceMode === "topic"
+                ? "Wähle oben ein freigeschaltetes Thema aus oder arbeite zuerst ein Thema auf der Startseite komplett durch."
+                : "Du hast aktuell auf „Nur bereits bearbeitete“ gestellt, aber noch keine Aufgabe bearbeitet."}
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button class="btn btn-primary" data-action="nav" data-view="plan" type="button">Zur Startseite (Lernplan)</button>
+              ${state.practiceMode === "mixed" ? `<button class="btn" data-action="set-scope" data-scope="all" type="button">Auf „Alle Aufgaben“ umschalten (${ALL_QUESTIONS.length})</button>` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      if (!currentSmartQId || !dueList.some((q) => q.id === currentSmartQId)) {
+        if (dueList.length > 0) {
+          currentSmartQId = dueList[Math.floor(Math.random() * dueList.length)].id;
+          rollRandomVariant(currentSmartQId);
+        } else {
+          currentSmartQId = null;
+        }
+      }
+
+      const scopeToggleHtml = state.practiceMode === "mixed" ? `
+        <div class="filter-bar">
+          <span style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">Aufgaben-Pool:</span>
+          <button class="btn btn-sm ${state.smartScope === "seen" ? "btn-primary" : ""}" data-action="set-scope" data-scope="seen" type="button">Nur bereits bearbeitete</button>
+          <button class="btn btn-sm ${state.smartScope === "all" ? "btn-primary" : ""}" data-action="set-scope" data-scope="all" type="button">Alle Aufgaben (${ALL_QUESTIONS.length})</button>
+        </div>
+      ` : "";
+
+      if (!currentSmartQId) {
+        return `
+          <div class="card">
+            <h2 style="margin:0 0 8px 0;">Smarte Wiederholung</h2>
+            ${modeHtml}
+            ${scopeToggleHtml}
+            <div class="feedback-box ok" style="margin-top:8px;">
+              <span class="feedback-title">Aktuell sind alle fälligen Aufgaben in diesem Modus erledigt!</span>
+              Du kannst trotzdem sofort eine zufällige Aufgabe aus dem gewählten Pool vorziehen oder auf der Startseite weitere Themen durcharbeiten.
+            </div>
+            <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px;">
+              <button class="btn btn-primary" data-action="force-next-smart" type="button">Zufällige Aufgabe trotzdem üben</button>
+              <button class="btn" data-action="nav" data-view="plan" type="button">Zur Startseite</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const q = QUESTION_MAP[currentSmartQId];
+      return `
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <h2 style="margin:0;">Smarte Wiederholung</h2>
+            <span class="mini-progress">Fällig im Pool: ${dueList.length}</span>
+          </div>
+          ${modeHtml}
+          ${scopeToggleHtml}
+        </div>
+        ${renderQuestionCard(q, `${q.dayLabel} · ${q.blockTitle}`, { showNextSmart: true })}
+      `;
+    }
+
+    function renderAllView() {
+      const modeHtml = renderModeSelector("Alle Aufgaben");
+      const pool = getFilteredPool();
+
+      if (pool.length === 0) {
+        return `
+          <div class="card">
+            <h2 style="margin:0 0 8px 0;">Alle Aufgaben im Durchlauf</h2>
+            ${modeHtml}
+            <p style="color:var(--text-muted); margin-bottom:14px;">
+              Es ist noch kein Thema für den Modus <strong>„Themenweise“</strong> freigeschaltet. Bearbeite zuerst ein Thema auf der Startseite komplett durch oder wechsle oben auf <strong>„Gemischt / Zufällig“</strong>.
+            </p>
+            <button class="btn btn-primary" data-action="nav" data-view="plan" type="button">Zur Startseite (Lernplan)</button>
+          </div>
+        `;
+      }
+
+      if (state.allIndex < 0 || state.allIndex >= pool.length) state.allIndex = 0;
+      const q = pool[state.allIndex];
+
+      return `
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0;">Aufgaben-Durchlauf (${state.practiceMode === "topic" ? "Themenweise" : "Gemischt / Alle"})</h2>
+              <div style="font-size:0.86rem; color:var(--text-muted);">Aufgabenblock ${state.allIndex + 1} von ${pool.length} (Varianten werden zufällig gezogen)</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm" data-action="all-prev" type="button">← Vorherige</button>
+              <button class="btn btn-sm" data-action="all-random" type="button">Zufällig</button>
+              <button class="btn btn-sm btn-primary" data-action="all-next" type="button">Nächste →</button>
+            </div>
+          </div>
+          ${modeHtml}
+        </div>
+        ${renderQuestionCard(q, `${q.dayLabel} · ${q.blockTitle}`, { showAllNav: true })}
+      `;
+    }
+
+    function renderGapsView() {
+      const gaps = getGapQuestions();
+
+      if (gaps.length === 0) {
+        return `
+          <div class="card">
+            <h2 style="margin:0 0 8px 0;">Deine Lückenliste</h2>
+            <p style="color:var(--text-muted); margin:0;">
+              Aktuell stehen keine offenen Lücken auf deiner Liste. Sobald du eine Aufgabe falsch oder unvollständig beantwortest, erscheint sie automatisch hier zum gezielten Nachtrainieren.
+            </p>
+          </div>
+        `;
+      }
+
+      let activeDrillHtml = "";
+      if (currentGapQId && QUESTION_MAP[currentGapQId]) {
+        const gq = QUESTION_MAP[currentGapQId];
+        activeDrillHtml = `
+          <div style="margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <strong>Aktives Lücken-Training (2× ohne Hinweis richtig lösen zum Abhaken):</strong>
+              <button class="btn btn-sm" data-action="close-gap-drill" type="button">Ansicht schließen</button>
+            </div>
+            ${renderQuestionCard(gq, `${gq.dayLabel} · ${gq.blockTitle}`)}
+          </div>
+        `;
+      }
+
+      const listHtml = gaps.map((q) => {
+        const p = getQProgress(q.id);
+        const vq = getVariant(q);
+        return `
+          <div class="gap-item">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div style="flex:1; min-width:230px;">
+                <div style="font-size:0.78rem; font-weight:700; color:var(--danger); text-transform:uppercase;">${esc(q.blockTitle)} · Lücken-Fortschritt: ${p.gapStreak || 0}/2</div>
+                <div style="font-weight:700; margin-top:4px;">${esc(vq.prompt)}</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm btn-primary" data-action="drill-gap" data-qid="${esc(q.id)}" type="button">Jetzt üben</button>
+                <button class="btn btn-sm" data-action="remove-gap" data-qid="${esc(q.id)}" type="button">Abhaken</button>
+              </div>
+            </div>
+            <input class="gap-note-input" type="text" placeholder="Eigene Notiz zu dieser Lücke (wird automatisch gespeichert)..." value="${esc(p.note || "")}" data-action="gap-note" data-qid="${esc(q.id)}" />
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="card">
+          <h2 style="margin:0 0 6px 0;">Deine Lückenliste (${gaps.length})</h2>
+          <p style="margin:0; font-size:0.9rem; color:var(--text-muted);">
+            Hier landen alle Aufgabenblöcke, bei denen noch etwas gefehlt hat. Wenn du eine Lücke <strong>2× hintereinander ohne Hinweis</strong> richtig löst, verschwindet sie automatisch.
+          </p>
+        </div>
+        ${activeDrillHtml}
+        ${listHtml}
+      `;
+    }
+
+    function renderQuestionCard(baseQ, contextLabel, navOpts) {
+      const opts = navOpts || {};
+      const q = getVariant(baseQ);
+      const p = getQProgress(q.id);
+      const fb = sessionFeedback[q.id];
+      const hintOpen = !!state.hintsOpened[q.id];
+      const solOpen = !!state.solutionsOpened[q.id];
+
+      const typeLabels = { mc: "Multiple Choice", cloze: "Lückentext", calc: "Rechenaufgabe", code: "Python / Jupyter-Code" };
+      let statusHtml = "";
+      if (p.solved) statusHtml = `<span class="q-status-tag q-status-done">Gelöst ✓</span>`;
+      else if (p.partial) statusHtml = `<span class="q-status-tag q-status-partial">Teilweise richtig</span>`;
+      else if (p.attempted) statusHtml = `<span class="q-status-tag q-status-gap">Noch unsicher</span>`;
+
+      const variantTagHtml = q.variantCount > 1
+        ? `<span class="q-variant-tag">Variante ${q.variantIndex + 1}/${q.variantCount} (zufällig)</span>`
+        : "";
+
+      let bodyHtml = "";
+
+      if (q.type === "mc") {
+        const optsHtml = q.options.map((optText, i) => {
+          let cls = "mc-option";
+          if (fb && typeof fb.selectedIdx === "number") {
+            if (i === q.answer) cls += " selected-correct";
+            else if (i === fb.selectedIdx) cls += " selected-wrong";
+          }
+          return `<button class="${cls}" data-action="answer-mc" data-qid="${esc(q.id)}" data-idx="${i}" type="button"><strong>${String.fromCharCode(65 + i)})</strong> <span>${esc(optText)}</span></button>`;
+        }).join("");
+        bodyHtml = `<div class="mc-options">${optsHtml}</div>`;
+      } else if (q.type === "cloze") {
+        const inputsHtml = q.blanks.map((_, i) => {
+          const val = fb && fb.userInputs ? fb.userInputs[i] || "" : "";
+          return `<input class="text-input" type="text" data-cloze-qid="${esc(q.id)}" data-blank-idx="${i}" placeholder="Lücke ${i + 1}..." value="${esc(val)}" />`;
+        }).join("");
+        bodyHtml = `
+          <div class="input-row">
+            ${inputsHtml}
+            <button class="btn btn-primary" data-action="answer-cloze" data-qid="${esc(q.id)}" type="button">Antwort prüfen</button>
+          </div>
+        `;
+      } else if (q.type === "calc") {
+        const val = fb && typeof fb.userVal !== "undefined" ? fb.userVal : "";
+        bodyHtml = `
+          <div class="input-row">
+            <input class="text-input" type="text" data-calc-qid="${esc(q.id)}" placeholder="Zahl eingeben (z. B. 0.42 oder 40)..." value="${esc(val)}" />
+            ${q.unit ? `<span style="font-weight:700; color:var(--text-muted);">${esc(q.unit)}</span>` : ""}
+            <button class="btn btn-primary" data-action="answer-calc" data-qid="${esc(q.id)}" type="button">Ergebnis prüfen</button>
+          </div>
+        `;
+      } else if (q.type === "code") {
+        const currentCode = typeof state.codeDrafts[q.id] === "string" ? state.codeDrafts[q.id] : q.starterCode;
+        bodyHtml = `
+          <div class="jupyter-cell">
+            <div class="jupyter-bar">
+              <span>In [ ]: Python 3 (Jupyter Notebook)</span>
+              <span>${esc(q.id)}</span>
+            </div>
+            <textarea class="code-input" data-code-qid="${esc(q.id)}" spellcheck="false">${esc(currentCode)}</textarea>
+          </div>
+          <div class="code-actions">
+            <button class="btn btn-primary" data-action="answer-code" data-qid="${esc(q.id)}" type="button">Code auswerten</button>
+            <button class="btn btn-sm" data-action="toggle-hint" data-qid="${esc(q.id)}" type="button">${hintOpen ? "Hinweis ausblenden" : "Hinweis anzeigen"}</button>
+            <button class="btn btn-sm" data-action="toggle-solution" data-qid="${esc(q.id)}" type="button">${solOpen ? "Musterlösung ausblenden" : "Musterlösung anzeigen"}</button>
+            <button class="btn btn-sm" data-action="reset-code" data-qid="${esc(q.id)}" type="button">Zurücksetzen</button>
+          </div>
+          ${hintOpen ? `<div class="hint-box"><strong>Hinweis:</strong> ${esc(q.hint)}</div>` : ""}
+          ${solOpen ? `<div class="solution-box"><strong>Musterlösung:</strong><pre>${esc(q.solution)}</pre></div>` : ""}
+        `;
+      }
+
+      let feedbackHtml = "";
+      if (fb) {
+        const boxCls = fb.level === "ok" ? "ok" : fb.level === "partial" ? "partial" : "bad";
+        let checksListHtml = "";
+        if (fb.checkResults && fb.checkResults.length > 0) {
+          const items = fb.checkResults.map((c) => `
+            <li class="code-check-item ${c.passed ? "pass" : "fail"}">
+              <strong>${c.passed ? "✓" : "✗"}</strong>
+              <span>${esc(c.label)}</span>
+            </li>
+          `).join("");
+          checksListHtml = `<ul class="code-checks-list">${items}</ul>`;
+        }
+
+        feedbackHtml = `
+          <div class="feedback-box ${boxCls}">
+            <span class="feedback-title">${esc(fb.headline)}</span>
+            ${checksListHtml}
+            <div>${esc(q.explanation)}</div>
+            <div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-sm" data-action="retry-question" data-qid="${esc(q.id)}" type="button">Nochmals versuchen</button>
+              ${opts.showNextSmart ? `<button class="btn btn-sm btn-primary" data-action="next-smart" type="button">Nächste fällige Aufgabe →</button>` : ""}
+              ${opts.showAllNav ? `<button class="btn btn-sm btn-primary" data-action="all-next" type="button">Nächste Aufgabe →</button>` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="q-card" id="card-${esc(q.id)}">
+          <div class="q-header">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span class="q-type-tag">${esc(typeLabels[q.type] || q.type)}</span>
+              ${variantTagHtml}
+              <span style="font-size:0.8rem; color:var(--text-muted);">${esc(contextLabel)}</span>
+            </div>
+            ${statusHtml}
+          </div>
+          <p class="q-prompt">${esc(q.prompt)}</p>
+          ${bodyHtml}
+          ${feedbackHtml}
+        </div>
+      `;
+    }
+
+    function normalizeText(s) {
+      return String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function evaluateMC(qid, idx) {
+      const baseQ = QUESTION_MAP[qid];
+      const q = getVariant(baseQ);
+      const ok = idx === q.answer;
+      recordAnswer(qid, ok ? 1 : 0);
+      sessionFeedback[qid] = {
+        level: ok ? "ok" : "bad",
+        headline: ok ? "Richtig!" : `Nicht ganz – richtig wäre Antwort ${String.fromCharCode(65 + q.answer)}.`,
+        selectedIdx: idx
+      };
+      render();
+    }
+
+    function evaluateCloze(qid) {
+      const baseQ = QUESTION_MAP[qid];
+      const q = getVariant(baseQ);
+      const inputs = Array.from(document.querySelectorAll(`input[data-cloze-qid="${qid}"]`));
+      const userInputs = inputs.map((inp) => inp.value);
+
+      let correctBlanks = 0;
+      q.blanks.forEach((acceptedList, i) => {
+        const val = normalizeText(userInputs[i]);
+        if (acceptedList.some((acc) => normalizeText(acc) === val)) {
+          correctBlanks++;
+        }
+      });
+
+      const totalBlanks = q.blanks.length;
+      const ratio = totalBlanks > 0 ? correctBlanks / totalBlanks : 0;
+      const expected = q.blanks.map((b) => b[0]).join(" | ");
+
+      recordAnswer(qid, ratio);
+      if (ratio >= 0.999) {
+        sessionFeedback[qid] = {
+          level: "ok",
+          headline: `Richtig! Alle ${totalBlanks} Lücken korrekt.`,
+          userInputs
+        };
+      } else if (correctBlanks > 0) {
+        sessionFeedback[qid] = {
+          level: "partial",
+          headline: `Teilweise richtig (${correctBlanks} von ${totalBlanks} Lücken korrekt). Erwartet: ${expected}`,
+          userInputs
+        };
+      } else {
+        sessionFeedback[qid] = {
+          level: "bad",
+          headline: `Noch nicht ganz richtig (0 von ${totalBlanks} Lücken korrekt). Erwartet: ${expected}`,
+          userInputs
+        };
+      }
+      render();
+    }
+
+    function evaluateCalc(qid) {
+      const baseQ = QUESTION_MAP[qid];
+      const q = getVariant(baseQ);
+      const inp = document.querySelector(`input[data-calc-qid="${qid}"]`);
+      const rawVal = inp ? inp.value.trim() : "";
+      const num = parseFloat(rawVal.replace(",", ".").replace("%", ""));
+      const tol = typeof q.tolerance === "number" ? q.tolerance : 0.01;
+      const ok = !Number.isNaN(num) && Math.abs(num - q.answer) <= tol;
+      recordAnswer(qid, ok ? 1 : 0);
+      sessionFeedback[qid] = {
+        level: ok ? "ok" : "bad",
+        headline: ok ? `Richtig! (${q.answer}${q.unit ? " " + q.unit : ""})` : `Nicht ganz – das erwartete Ergebnis ist ${q.answer}${q.unit ? " " + q.unit : ""}.`,
+        userVal: rawVal
+      };
+      render();
+    }
+
+    function evaluateCode(qid) {
+      const baseQ = QUESTION_MAP[qid];
+      const q = getVariant(baseQ);
+      const ta = document.querySelector(`textarea[data-code-qid="${qid}"]`);
+      const code = ta ? ta.value : "";
+      state.codeDrafts[qid] = code;
+
+      const stripped = code
+        .split("\n")
+        .map((line) => line.replace(/#.*$/, ""))
+        .join("\n");
+
+      const checkResults = q.checks.map((chk) => {
+        const re = new RegExp(chk.pattern, "m");
+        return {
+          label: chk.label,
+          passed: re.test(stripped)
+        };
+      });
+
+      const passedCount = checkResults.filter((c) => c.passed).length;
+      const totalCount = checkResults.length;
+      const ratio = totalCount > 0 ? passedCount / totalCount : 0;
+
+      recordAnswer(qid, ratio);
+
+      let level = "bad";
+      let headline = `Noch nicht vollständig (${passedCount} von ${totalCount} Teilkriterien erfüllt):`;
+      if (ratio >= 0.999) {
+        level = "ok";
+        headline = `Sehr gut! Alle ${totalCount} Teilkriterien korrekt umgesetzt:`;
+      } else if (passedCount > 0) {
+        level = "partial";
+        headline = `Teilweise richtig (${passedCount} von ${totalCount} Teilkriterien erfüllt) – schau dir die markierten Punkte an:`;
+      }
+
+      sessionFeedback[qid] = {
+        level,
+        headline,
+        checkResults
+      };
+      render();
+    }
+
+    document.addEventListener("input", (e) => {
+      const target = e.target;
+      if (target.matches("textarea[data-code-qid]")) {
+        const qid = target.getAttribute("data-code-qid");
+        state.codeDrafts[qid] = target.value;
+        saveState();
+      } else if (target.matches("input[data-action='gap-note']")) {
+        const qid = target.getAttribute("data-qid");
+        const p = getQProgress(qid);
+        p.note = target.value;
+        saveState();
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.getAttribute("data-action");
+
+      if (action === "nav") {
+        state.view = btn.getAttribute("data-view");
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "open-block") {
+        state.activeBlockId = btn.getAttribute("data-block");
+        const blk = BLOCK_MAP[state.activeBlockId];
+        if (blk) blk.questions.forEach((q) => rollRandomVariant(q.id));
+        state.view = "lesson";
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (action === "set-mode") {
+        state.practiceMode = btn.getAttribute("data-mode");
+        if (state.practiceMode === "topic") ensureValidSelectedTopic();
+        currentSmartQId = null;
+        state.allIndex = 0;
+        saveState();
+        render();
+      } else if (action === "select-topic") {
+        state.selectedTopicId = btn.getAttribute("data-block");
+        currentSmartQId = null;
+        state.allIndex = 0;
+        saveState();
+        render();
+      } else if (action === "answer-mc") {
+        evaluateMC(btn.getAttribute("data-qid"), parseInt(btn.getAttribute("data-idx"), 10));
+      } else if (action === "answer-cloze") {
+        evaluateCloze(btn.getAttribute("data-qid"));
+      } else if (action === "answer-calc") {
+        evaluateCalc(btn.getAttribute("data-qid"));
+      } else if (action === "answer-code") {
+        evaluateCode(btn.getAttribute("data-qid"));
+      } else if (action === "toggle-hint") {
+        const qid = btn.getAttribute("data-qid");
+        state.hintsOpened[qid] = !state.hintsOpened[qid];
+        saveState();
+        render();
+      } else if (action === "toggle-solution") {
+        const qid = btn.getAttribute("data-qid");
+        state.solutionsOpened[qid] = !state.solutionsOpened[qid];
+        saveState();
+        render();
+      } else if (action === "reset-code") {
+        const qid = btn.getAttribute("data-qid");
+        resetQuestionState(qid);
+        render();
+      } else if (action === "retry-question") {
+        const qid = btn.getAttribute("data-qid");
+        resetQuestionState(qid);
+        render();
+      } else if (action === "set-scope") {
+        state.smartScope = btn.getAttribute("data-scope");
+        currentSmartQId = null;
+        saveState();
+        render();
+      } else if (action === "next-smart") {
+        const due = getSmartCandidates(false).filter((q) => q.id !== currentSmartQId);
+        currentSmartQId = due.length ? due[Math.floor(Math.random() * due.length)].id : null;
+        if (currentSmartQId) {
+          delete sessionFeedback[currentSmartQId];
+          rollRandomVariant(currentSmartQId);
+        }
+        render();
+      } else if (action === "force-next-smart") {
+        const pool = getSmartCandidates(true);
+        if (pool.length) {
+          currentSmartQId = pool[Math.floor(Math.random() * pool.length)].id;
+          delete sessionFeedback[currentSmartQId];
+          rollRandomVariant(currentSmartQId);
+        }
+        render();
+      } else if (action === "all-prev") {
+        const pool = getFilteredPool();
+        if (pool.length) {
+          state.allIndex = (state.allIndex - 1 + pool.length) % pool.length;
+          rollRandomVariant(pool[state.allIndex].id);
+        }
+        saveState();
+        render();
+      } else if (action === "all-next") {
+        const pool = getFilteredPool();
+        if (pool.length) {
+          state.allIndex = (state.allIndex + 1) % pool.length;
+          rollRandomVariant(pool[state.allIndex].id);
+        }
+        saveState();
+        render();
+      } else if (action === "all-random") {
+        const pool = getFilteredPool();
+        if (pool.length) {
+          state.allIndex = Math.floor(Math.random() * pool.length);
+          rollRandomVariant(pool[state.allIndex].id);
+        }
+        saveState();
+        render();
+      } else if (action === "drill-gap") {
+        currentGapQId = btn.getAttribute("data-qid");
+        delete sessionFeedback[currentGapQId];
+        rollRandomVariant(currentGapQId);
+        render();
+      } else if (action === "close-gap-drill") {
+        currentGapQId = null;
+        render();
+      } else if (action === "remove-gap") {
+        const qid = btn.getAttribute("data-qid");
+        const p = getQProgress(qid);
+        p.inGap = false;
+        p.gapStreak = 0;
+        if (currentGapQId === qid) currentGapQId = null;
+        saveState();
+        render();
+      } else if (action === "reset-all") {
+        localStorage.removeItem(STORAGE_KEY);
+        state = loadState();
+        sessionFeedback = {};
+        activeVariantChoice = {};
+        currentSmartQId = null;
+        currentGapQId = null;
+        render();
+        showToast("Fortschritt komplett zurückgesetzt.");
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
